@@ -10,6 +10,18 @@ public class Polygon {
         this.polygon = new ArrayList<>();
     }
 
-    // TODO addItem, addItemToIndex, getItem, removeItem, size, getFirst, getLast, clear
+    public void addItem(Point2D p) {
+        polygon.add(p);
+    }
+
+    public Point2D getItem(int index) {
+        return polygon.get(index);
+    }
+
+    public int size() {
+        return polygon.size();
+    }
+
+    // TODO addItemToIndex, removeItem, getFirst, getLast, clear
     // TODO findNearestPoint
 }
