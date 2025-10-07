@@ -1,5 +1,10 @@
 package controller;
 
+import model.objectdata.Point2D;
+import model.objectdata.Polygon;
+import model.rasterops.LineRasterizer;
+import model.rasterops.LineRasterizerGraphics;
+import model.rasterops.PolygonRasterizer;
 import view.Panel;
 
 public class Controller2D implements Controller {
@@ -15,7 +20,23 @@ public class Controller2D implements Controller {
 
     @Override
     public void initObjects() {
-        // TODO
+        panel.clear();
+        LineRasterizer liner = new LineRasterizerGraphics(panel.getRaster());
+
+        // ukazka pro rasterizaci polygonu
+        Point2D prvni = new Point2D(50, 50);
+        Point2D druhy = new Point2D(200, 50);
+        Point2D treti = new Point2D(150, 300);
+
+        Polygon poly = new Polygon();
+        poly.addItem(prvni);
+        poly.addItem(druhy);
+        poly.addItem(treti);
+
+        PolygonRasterizer ngonDraw = new PolygonRasterizer(liner);
+        ngonDraw.rasterize(poly);
+        panel.repaint();
+
     }
 
     @Override

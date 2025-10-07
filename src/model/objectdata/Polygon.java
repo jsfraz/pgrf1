@@ -4,12 +4,24 @@ import java.util.ArrayList;
 
 public class Polygon {
 
-    private ArrayList<Point2D> polygon;
+    private ArrayList<Point2D> polygon; // LinkedList
 
     public Polygon() {
         this.polygon = new ArrayList<>();
     }
 
-    // TODO addItem, addItemToIndex, getItem, removeItem, size, getFirst, getLast, clear
+    public void addItem(Point2D newPoint) {
+        polygon.add(newPoint);
+    }
+
+    public Point2D getItem(int index) {
+        return polygon.get(index);
+    }
+
+    public int getSize() {
+        return polygon.size();
+    }
+
+    // TODO addItemToIndex, removeItem, getFirst, getLast, clear
     // TODO findNearestPoint
 }
