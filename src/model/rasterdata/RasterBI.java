@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage;
 public class RasterBI implements Raster {
 
     private final BufferedImage img;
-    private final Color backgroundColor = new Color(0xaaaaaa);
+    private final Color backgroundColor = new Color(0x16161D);
 
     public RasterBI(int width, int height) {
         this.img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -27,7 +27,7 @@ public class RasterBI implements Raster {
     @Override
     public int getWidth() {
         // TODO
-        return 0;
+        return img.getWidth();
     }
 
     @Override
@@ -45,6 +45,7 @@ public class RasterBI implements Raster {
     @Override
     public void setPixel(int x, int y, int color) {
         // TODO
+        img.setRGB(x, y, color);
     }
 
     public BufferedImage getImg() {
