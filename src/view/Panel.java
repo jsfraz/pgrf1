@@ -1,14 +1,18 @@
 package view;
 
+import model.objectdata.Line;
 import model.rasterdata.Raster;
 import model.rasterdata.RasterBI;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 
 public class Panel extends JPanel {
 
     private final Raster raster;
+    // Vykreslené čáry
+    private ArrayList<Line> lines = new ArrayList<Line>();
 
     public Panel(int width, int height) {
         setPreferredSize(new Dimension(width, height));
@@ -27,5 +31,13 @@ public class Panel extends JPanel {
 
     public void clear() {
         raster.clear();
+    }
+
+    public ArrayList<Line> getLines() {
+        return lines;
+    }
+
+    public void setLines(ArrayList<Line> lines) {
+        this.lines = lines;
     }
 }
