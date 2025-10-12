@@ -118,6 +118,12 @@ public class Controller2D implements Controller {
                         }
                         break;
                     }
+
+                    // Editační mód
+                    case KeyEvent.VK_E:
+                        mouseListener.setPointEditMode(!mouseListener.isPointEditMode());
+                        updateStatusLabel();
+                        break;
                 }
             }
         });
@@ -128,8 +134,9 @@ public class Controller2D implements Controller {
         String firstColorHex = colorToHex(firstColor);
         String secondColorHex = colorToHex(secondColor);
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: red;'>%s</b> <span style='color: gray;'>(X)</span> | ...</html>",
-                firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name()));
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: red;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span></html>",
+                firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name(),
+                mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode()));
     }
 
     // https://github.com/jsfraz/svg-editor/blob/9063b8fb651fc2706d42df8f8eeaf4cd9daaa328/src/main/java/cz/josefraz/utils/ColorUtils.java#L7C5-L9C6

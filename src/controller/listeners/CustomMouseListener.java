@@ -30,6 +30,10 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     // Mód
     private Mode mode;
+    private boolean pointEditMode = false;
+
+    // Vzdálenost pro editaci bodu
+    private final int editDistance = 10;
 
     public CustomMouseListener(Panel panel, LineRasterizer lineRasterizer, PolygonRasterizer polygonRasterizer,
             Color firstColor, Color secondColor, Mode mode) {
@@ -55,6 +59,14 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     public void setMode(Mode mode) {
         this.mode = mode;
+    }
+
+    public boolean isPointEditMode() {
+        return pointEditMode;
+    }
+
+    public void setPointEditMode(boolean pointEditMode) {
+        this.pointEditMode = pointEditMode;
     }
 
     /* MouseListener */
@@ -84,15 +96,17 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
         panel.clear();
 
-        switch (mode) {
-            case LINE:
-                // Uložení čáry
-                Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), firstColor, secondColor);
-                panel.getLines().add(line);
-                break;
+        // Uložení nové čáry
+        if (!pointEditMode) {
+            switch (mode) {
+                case LINE:
+                    Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), firstColor, secondColor);
+                    panel.getLines().add(line);
+                    break;
 
-            default:
-                break;
+                default:
+                    break;
+            }
         }
 
         // Vykreslení uložených čar
@@ -110,25 +124,51 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         if (mouseActive) {
             panel.clear();
 
+            // Editace bodu
+            if (pointEditMode) {
+                // Kontrola zda se myš nachází blízko bodu
+                Point2D currentPoint = new Point2D(e.getX(), e.getY());
+                Point2D point = null;
+                for (Line l : panel.getLines()) {
+                    // TODO malý kruh kolem vybreaného bodu
+                    // Nalezení prvního nejbližšího bodu
+                    if (l.getStart().distanceTo(currentPoint) <= editDistance) {
+                        point = l.getStart();
+                        break;
+                    } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
+                        point = l.getEnd();
+                        break;
+                    }
+                }
+                // Aktualizace souřadnic
+                if (point != null) {
+                    point.setX(currentPoint.getX());
+                    point.setY(currentPoint.getY());
+                }
+            }
+
             // Vykreslení uložených čar
             for (Line l : panel.getLines()) {
                 lineRasterizer.rasterize(l);
             }
 
-            switch (mode) {
-                case LINE:
-                    // Aktuální čára
-                    Color negFirstColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
-                            255 - firstColor.getBlue());
-                    Color negSecondColor = new Color(255 - secondColor.getRed(), 255 - secondColor.getGreen(),
-                            255 - secondColor.getBlue());
-                    Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negSecondColor, negFirstColor);
-                    // Vykreslení
-                    lineRasterizer.rasterize(line);
-                    break;
+            // Pružná čára
+            if (!pointEditMode) {
+                switch (mode) {
+                    case LINE:
+                        // Aktuální čára
+                        Color negFirstColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
+                                255 - firstColor.getBlue());
+                        Color negSecondColor = new Color(255 - secondColor.getRed(), 255 - secondColor.getGreen(),
+                                255 - secondColor.getBlue());
+                        Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negSecondColor, negFirstColor);
+                        // Vykreslení
+                        lineRasterizer.rasterize(line);
+                        break;
 
-                default:
-                    break;
+                    default:
+                        break;
+                }
             }
 
             panel.repaint();
