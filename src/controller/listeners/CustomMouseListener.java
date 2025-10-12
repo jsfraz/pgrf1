@@ -125,25 +125,28 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             panel.clear();
 
             // Editace bodu
+            Point2D currentPoint = new Point2D(e.getX(), e.getY());
+            Line editedLine = null;
+            Point2D editedPoint = null;
             if (pointEditMode) {
                 // Kontrola zda se myš nachází blízko bodu
-                Point2D currentPoint = new Point2D(e.getX(), e.getY());
-                Point2D point = null;
                 for (Line l : panel.getLines()) {
                     // TODO malý kruh kolem vybreaného bodu
-                    // Nalezení prvního nejbližšího bodu
+                    // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
                     if (l.getStart().distanceTo(currentPoint) <= editDistance) {
-                        point = l.getStart();
+                        editedPoint = l.getStart();
+                        editedLine = l;
                         break;
                     } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
-                        point = l.getEnd();
+                        editedPoint = l.getEnd();
+                        editedLine = l;
                         break;
                     }
                 }
                 // Aktualizace souřadnic
-                if (point != null) {
-                    point.setX(currentPoint.getX());
-                    point.setY(currentPoint.getY());
+                if (editedPoint != null && editedLine != null) {
+                    editedPoint.setX(currentPoint.getX());
+                    editedPoint.setY(currentPoint.getY());
                 }
             }
 
@@ -152,7 +155,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                 lineRasterizer.rasterize(l);
             }
 
-            // Pružná čára
+            // Pružná čára při vytváření úsečky
             if (!pointEditMode) {
                 switch (mode) {
                     case LINE:
@@ -169,6 +172,19 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     default:
                         break;
                 }
+            } else if (editedLine != null && editedPoint != null) {
+                // Vykreslení pružné čáry (invertovaná barva) přes původní editovanou, aby nebylo nutné u
+                // úsečky evidovat
+                // atributem informaci o tom že je právě editována
+                Color negFirstColor = new Color(255 - editedLine.getColor1().getRed(),
+                        255 - editedLine.getColor1().getGreen(),
+                        255 - editedLine.getColor1().getBlue());
+                Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
+                        255 - editedLine.getColor2().getGreen(),
+                        255 - editedLine.getColor2().getBlue());
+                Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
+                // Vykreslení
+                lineRasterizer.rasterize(line);
             }
 
             panel.repaint();
