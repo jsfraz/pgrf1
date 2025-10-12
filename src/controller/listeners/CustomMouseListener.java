@@ -122,7 +122,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                             255 - firstColor.getBlue());
                     Color negSecondColor = new Color(255 - secondColor.getRed(), 255 - secondColor.getGreen(),
                             255 - secondColor.getBlue());
-                    Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negFirstColor, negSecondColor);
+                    Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negSecondColor, negFirstColor);
                     // Vykreslení
                     lineRasterizer.rasterize(line);
                     break;
