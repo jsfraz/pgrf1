@@ -6,35 +6,32 @@ import view.Panel;
 import java.awt.Color;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-
 import javax.swing.JColorChooser;
 import javax.swing.JLabel;
 
-import controller.listeners.LineMouseListener;
+import controller.listeners.CustomMouseListener;
 import enums.Mode;
 import model.rasterops.LineRasterizerTrivial;
+import model.rasterops.PolygonRasterizer;
 
 public class Controller2D implements Controller {
 
-    @SuppressWarnings("unused")
-    private final Panel panel;
     private final JLabel statusLabel;
 
-    // Rasterizer
+    // Rasterizery
     private LineRasterizer lineRasterizer;
+    private PolygonRasterizer polygonRasterizer;
     // Listenery
-    private LineMouseListener lineMouseListener;
+    private CustomMouseListener mouseListener;
 
-    // Režimy
-    private Mode currentMode = Mode.LINE; // TODO switchování režimů
     // Barvy
     private Color firstColor = Color.RED;
-    private Color secondColor = Color.GREEN;
+    private Color secondColor = Color.RED;
 
     public Controller2D(Panel panel, JLabel statusLabel) {
-        this.panel = panel;
         this.statusLabel = statusLabel;
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
+        polygonRasterizer = new PolygonRasterizer(lineRasterizer);
 
         // Inicializace pozadí
         panel.clear();
@@ -68,7 +65,10 @@ public class Controller2D implements Controller {
 
     @Override
     public void initListeners(Panel panel) {
-        addOrRemoveListeners(panel);
+        mouseListener = new CustomMouseListener(panel, lineRasterizer, polygonRasterizer, firstColor, secondColor,
+                Mode.LINE);
+        panel.addMouseListener(mouseListener);
+        panel.addMouseMotionListener(mouseListener);
 
         // Ovládání aplikace
         panel.addKeyListener(new KeyAdapter() {
@@ -76,72 +76,51 @@ public class Controller2D implements Controller {
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
                     // Cyklení režimů pomocí X
-                    case KeyEvent.VK_X -> {
+                    case KeyEvent.VK_X:
                         Mode[] modes = Mode.values();
-                        int currentIndex = currentMode.ordinal();
+                        int currentIndex = mouseListener.getMode()
+                                .ordinal();
                         int nextIndex = (currentIndex + 1) % modes.length;
-                        currentMode = modes[nextIndex];
-
-                        
-
+                        mouseListener
+                                .setMode(modes[nextIndex]);
                         updateStatusLabel();
-                    }
+                        break;
 
                     // Vymazání obrazovky pomocí Escape
-                    case KeyEvent.VK_ESCAPE -> {
+                    case KeyEvent.VK_ESCAPE:
+                        panel.getLines().clear();
                         panel.clear();
                         panel.repaint();
-                    }
+                        break;
 
                     // Výběr první barvy pomocí C
-                    case KeyEvent.VK_C -> {
+                    case KeyEvent.VK_C: {
                         Color color = JColorChooser.showDialog(panel, "Vybrat barvu 1", firstColor, false);
                         if (color != null) {
                             firstColor = color;
-                            if (lineMouseListener != null) {
-                                lineMouseListener.setFirstColor(firstColor);
+                            if (mouseListener != null) {
+                                mouseListener.setFirstColor(firstColor);
                             }
                             updateStatusLabel();
                         }
+                        break;
                     }
 
                     // Výběr druhé barvy pomocí V
-                    case KeyEvent.VK_V -> {
+                    case KeyEvent.VK_V: {
                         Color color = JColorChooser.showDialog(panel, "Vybrat barvu 2", null, false);
                         if (color != null) {
                             secondColor = color;
-                            if (lineMouseListener != null) {
-                                lineMouseListener.setSecondColor(secondColor);
+                            if (mouseListener != null) {
+                                mouseListener.setSecondColor(secondColor);
                             }
                             updateStatusLabel();
                         }
+                        break;
                     }
                 }
-                addOrRemoveListeners(panel);
             }
         });
-    }
-
-    // Přidání nebo odebrání listenerů podle aktuálního režimu
-    private void addOrRemoveListeners(Panel panel) {
-        // Odebrání všech listenerů
-        if (lineMouseListener != null) {
-            panel.removeMouseListener(lineMouseListener);
-            panel.removeMouseMotionListener(lineMouseListener);
-            lineMouseListener = null;
-        }
-
-        // Přidání listenerů podle aktuálního režimu
-        switch (currentMode) {
-            case LINE -> {
-                lineMouseListener = new LineMouseListener(panel, lineRasterizer, firstColor, secondColor);
-                panel.addMouseListener(lineMouseListener);
-                panel.addMouseMotionListener(lineMouseListener);
-            }
-            case POLYGON -> {
-                // TODO
-            }
-        }
     }
 
     // Aktualizace status labelu
@@ -150,7 +129,7 @@ public class Controller2D implements Controller {
         String secondColorHex = colorToHex(secondColor);
         statusLabel.setText(String.format(
                 "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: red;'>%s</b> <span style='color: gray;'>(X)</span> | ...</html>",
-                firstColorHex, firstColorHex, secondColorHex, secondColorHex, currentMode));
+                firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name()));
     }
 
     // https://github.com/jsfraz/svg-editor/blob/9063b8fb651fc2706d42df8f8eeaf4cd9daaa328/src/main/java/cz/josefraz/utils/ColorUtils.java#L7C5-L9C6
