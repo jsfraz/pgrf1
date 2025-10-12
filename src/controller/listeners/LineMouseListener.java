@@ -19,9 +19,23 @@ public class LineMouseListener implements MouseListener, MouseMotionListener {
     private static boolean mouseActive = false;
     private static Point2D prevPoint = null;
 
-    public LineMouseListener(Panel panel, LineRasterizer lineRasterizer) {
+    // Barvy
+    private Color firstColor;
+    private Color secondColor;
+
+    public LineMouseListener(Panel panel, LineRasterizer lineRasterizer, Color firstColor, Color secondColor) {
         this.panel = panel;
         this.lineRasterizer = lineRasterizer;
+        this.firstColor = firstColor;
+        this.secondColor = secondColor;
+    }
+
+    public void setFirstColor(Color color) {
+        this.firstColor = color;
+    }
+
+    public void setSecondColor(Color color) {
+        this.secondColor = color;
     }
 
     /* MouseListener */
@@ -52,13 +66,12 @@ public class LineMouseListener implements MouseListener, MouseMotionListener {
         panel.clear();
 
         // Uložení čáry
-        Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()));
+        Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), firstColor, secondColor);
         panel.getLines().add(line);
 
         // Vykreslení uložených čar
         for (Line l : panel.getLines()) {
-            lineRasterizer.rasterize(l.getStart().getX(), l.getStart().getY(),
-                    l.getEnd().getX(), l.getEnd().getY(), Color.RED);
+            lineRasterizer.rasterize(l);
         }
 
         panel.repaint();
@@ -73,16 +86,16 @@ public class LineMouseListener implements MouseListener, MouseMotionListener {
 
             // Vykreslení uložených čar
             for (Line l : panel.getLines()) {
-                lineRasterizer.rasterize(l.getStart().getX(), l.getStart().getY(),
-                        l.getEnd().getX(), l.getEnd().getY(), Color.RED);
+                lineRasterizer.rasterize(l);
             }
 
             // Aktuální čára
-            Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()));
+            Color negFirstColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(), 255 - firstColor.getBlue());
+            Color negSecondColor = new Color(255 - secondColor.getRed(), 255 - secondColor.getGreen(), 255 - secondColor.getBlue());
+            Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negFirstColor, negSecondColor);
             // Vykreslení
-            lineRasterizer.rasterize(line.getStart().getX(), line.getStart().getY(), line.getEnd().getX(),
-                    line.getEnd().getY(), Color.YELLOW);
-
+            lineRasterizer.rasterize(line);
+            
             panel.repaint();
         }
     }

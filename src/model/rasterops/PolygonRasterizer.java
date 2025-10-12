@@ -1,10 +1,8 @@
 package model.rasterops;
 
 import model.objectdata.Line;
-import model.objectdata.Point2D;
 import model.objectdata.Polygon;
 
-import java.awt.*;
 import java.util.List;
 
 public class PolygonRasterizer {
@@ -16,25 +14,28 @@ public class PolygonRasterizer {
     }
 
     public void rasterize(List<Line> listOfLines) {
-        for(Line line : listOfLines) {
+        for (Line line : listOfLines) {
             liner.rasterize(line);
         }
     }
 
     public void rasterize(Polygon polygon) {
+        /*
         // TODO podminka pro velikost polygonu
-        for(int i = 0; i < polygon.size(); i++) {
+        for (int i = 0; i < polygon.size(); i++) {
             Point2D p1 = polygon.getItem(i);
             // TODO pridat podmienku
-            Point2D p2 = polygon.getItem((i+1) % polygon.size());
+            Point2D p2 = polygon.getItem((i + 1) % polygon.size());
 
             liner.rasterize(
                     p1.getX(),
                     p1.getY(),
                     p2.getX(),
                     p2.getY(),
-                    Color.WHITE
+                    Color.RED,
+                    Color.BLUE
             );
         }
+        */
     }
 }
