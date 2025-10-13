@@ -4,6 +4,7 @@ import model.rasterops.LineRasterizer;
 import view.Panel;
 
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import javax.swing.JColorChooser;
@@ -40,6 +41,8 @@ public class Controller2D implements Controller {
         // initObjects();
         initListeners(panel);
         updateStatusLabel();
+
+        panel.setCursor(new Cursor(Cursor.CROSSHAIR_CURSOR));
     }
 
     @Override
@@ -123,6 +126,12 @@ public class Controller2D implements Controller {
                     case KeyEvent.VK_E:
                         mouseListener.setPointEditMode(!mouseListener.isPointEditMode());
                         updateStatusLabel();
+                        // Kurzor
+                        if (mouseListener.isPointEditMode()) {
+                            panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+                        } else {
+                            panel.setCursor(new Cursor(Cursor.CROSSHAIR_CURSOR));
+                        }
                         break;
                 }
             }

@@ -1,6 +1,7 @@
 package controller.listeners;
 
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -93,7 +94,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     @Override
     public void mouseReleased(MouseEvent e) {
         mouseActive = false;
-
+        panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
         panel.clear();
 
         // Uložení nové čáry
@@ -131,7 +132,6 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             if (pointEditMode) {
                 // Kontrola zda se myš nachází blízko bodu
                 for (Line l : panel.getLines()) {
-                    // TODO malý kruh kolem vybreaného bodu
                     // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
                     if (l.getStart().distanceTo(currentPoint) <= editDistance) {
                         editedPoint = l.getStart();
@@ -145,8 +145,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                 }
                 // Aktualizace souřadnic
                 if (editedPoint != null && editedLine != null) {
+                    panel.setCursor(new Cursor(Cursor.MOVE_CURSOR));
                     editedPoint.setX(currentPoint.getX());
                     editedPoint.setY(currentPoint.getY());
+                } else {
+                    panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
                 }
             }
 
@@ -173,7 +176,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         break;
                 }
             } else if (editedLine != null && editedPoint != null) {
-                // Vykreslení pružné čáry (invertovaná barva) přes původní editovanou, aby nebylo nutné u
+                // TODO malý kruh kolem vybraného bodu
+                // Vykreslení pružné čáry (invertovaná barva) přes původní editovanou, aby
+                // nebylo nutné u
                 // úsečky evidovat
                 // atributem informaci o tom že je právě editována
                 Color negFirstColor = new Color(255 - editedLine.getColor1().getRed(),
@@ -193,5 +198,27 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseMoved(MouseEvent e) {
+        if (pointEditMode) {
+            // Kurzor editace bodu
+            Point2D currentPoint = new Point2D(e.getX(), e.getY());
+            boolean pointNear = false;
+            // Kontrola zda se myš nachází blízko bodu
+            for (Line l : panel.getLines()) {
+                // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
+                if (l.getStart().distanceTo(currentPoint) <= editDistance) {
+                    pointNear = true;
+                    break;
+                } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
+                    pointNear = true;
+                    break;
+                }
+            }
+            // Aktualizace souřadnic
+            if (pointNear) {
+                panel.setCursor(new Cursor(Cursor.MOVE_CURSOR));
+            } else {
+                panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+            }
+        }
     }
 }

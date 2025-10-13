@@ -40,4 +40,8 @@ public class Panel extends JPanel {
     public void setLines(ArrayList<Line> lines) {
         this.lines = lines;
     }
+
+    public void setCursor(int cursor) {
+        setCursor(new Cursor(cursor));
+    }
 }
