@@ -94,7 +94,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     @Override
     public void mouseReleased(MouseEvent e) {
         mouseActive = false;
-        panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+        if (!pointEditMode) {
+            panel.setCursor(new Cursor(Cursor.CROSSHAIR_CURSOR));
+        } else {
+            panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+        }
         panel.clear();
 
         // Uložení nové čáry
@@ -187,6 +191,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                 Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
                         255 - editedLine.getColor2().getGreen(),
                         255 - editedLine.getColor2().getBlue());
+                // TODO detekce který bod je editován (negativní pružná čára není vidět při tahu začátečního bodu)
                 Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
                 // Vykreslení
                 lineRasterizer.rasterize(line);
