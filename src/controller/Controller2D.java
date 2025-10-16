@@ -7,6 +7,10 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
+
 import javax.swing.JColorChooser;
 import javax.swing.JLabel;
 
@@ -47,23 +51,7 @@ public class Controller2D implements Controller {
 
     @Override
     public void initObjects() {
-        /*
-         * panel.clear();
-         * 
-         * // Ukazka pro rasterizaci polygonu
-         * LineRasterizer liner = new LineRasterizerGraphics(panel.getRaster());
-         * Point2D prvni = new Point2D(50, 50);
-         * Point2D druhy = new Point2D(200, 50);
-         * Point2D treti = new Point2D(150, 300);
-         * Polygon poly = new Polygon();
-         * poly.addItem(prvni);
-         * poly.addItem(druhy);
-         * poly.addItem(treti);
-         * PolygonRasterizer polygonRasterizer = new PolygonRasterizer(liner);
-         * polygonRasterizer.rasterize(poly);
-         * 
-         * panel.repaint();
-         */
+        // Obkjekty na začátku programu
     }
 
     @Override
@@ -87,10 +75,17 @@ public class Controller2D implements Controller {
                         mouseListener
                                 .setMode(modes[nextIndex]);
                         updateStatusLabel();
+                        if (mouseListener.getMode() == Mode.LINE) {
+                            mouseListener.savePolygon();
+                        }
                         break;
 
                     // Vymazání obrazovky pomocí Escape
                     case KeyEvent.VK_ESCAPE:
+                        if (mouseListener.getMode() == Mode.POLYGON) {
+                            mouseListener.savePolygon();
+                        }
+                        panel.getPolygons().clear();
                         panel.getLines().clear();
                         panel.clear();
                         panel.repaint();
@@ -133,8 +128,44 @@ public class Controller2D implements Controller {
                             panel.setCursor(new Cursor(Cursor.CROSSHAIR_CURSOR));
                         }
                         break;
+
+                    // Uložení polygonu
+                    case KeyEvent.VK_ENTER:
+                        if (mouseListener.getMode() == Mode.POLYGON && !mouseListener.isPointEditMode()
+                                && mouseListener.isCurrentPolygonValid()) {
+                            mouseListener.savePolygon();
+                            updateStatusLabel();
+                        }
                 }
             }
+        });
+        panel.addMouseListener(new MouseListener() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                //
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                //
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                // Aktualizace labelu kvůlu klávese ENTER
+                updateStatusLabel();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                //
+            }
+            
         });
     }
 
@@ -143,9 +174,9 @@ public class Controller2D implements Controller {
         String firstColorHex = colorToHex(firstColor);
         String secondColorHex = colorToHex(secondColor);
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span></html>",
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span> | Uložit polygon <span style='color: %s;'>(Enter)</span></html>",
                 firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name(),
-                mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode()));
+                mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode(), mouseListener.isCurrentPolygonValid() ? "#00ff00" : "#ff0000"));
     }
 
     // https://github.com/jsfraz/svg-editor/blob/9063b8fb651fc2706d42df8f8eeaf4cd9daaa328/src/main/java/cz/josefraz/utils/ColorUtils.java#L7C5-L9C6

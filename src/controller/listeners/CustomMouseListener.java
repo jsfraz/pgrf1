@@ -136,13 +136,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             }
         }
 
-        // Vykreslení uložených čar
-        for (Line l : panel.getLines()) {
-            lineRasterizer.rasterize(l);
+        rasterizeSavedObjectData();
+        // Vykreslení dočasného polygonu
+        if (mode == Mode.POLYGON && currentPolygon != null) {
+            polygonRasterizer.rasterize(currentPolygon, firstColor, null);
         }
-
-        // Vykreslení polygonů
-        polygonRasterizer.rasterize(currentPolygon, firstColor, null);
 
         panel.repaint();
     }
@@ -182,10 +180,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                 }
             }
 
-            // Vykreslení uložených čar
-            for (Line l : panel.getLines()) {
-                lineRasterizer.rasterize(l);
-            }
+            rasterizeSavedObjectData();
 
             // Pružná čára při vytváření úsečky
             if (!pointEditMode) {
@@ -203,13 +198,15 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
                     case POLYGON:
                         // Pružný polygon
+                        Color negColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
+                                255 - firstColor.getBlue());
                         if (currentPolygonSize - currentPolygon.size() == 1) {
                             currentPolygon.addItem(new Point2D(e.getX(), e.getY()));
                         }
                         Point2D lastPoint = currentPolygon.getLast();
                         lastPoint.setX(e.getX());
                         lastPoint.setY(e.getY());
-                        polygonRasterizer.rasterize(currentPolygon, firstColor, null);
+                        polygonRasterizer.rasterize(currentPolygon, negColor, null);
                         break;
                 }
             } else if (editedLine != null && editedPoint != null) {
@@ -259,5 +256,38 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                 panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
             }
         }
+    }
+
+    // Rasterizace uložených objektů
+    private void rasterizeSavedObjectData() {
+        // Čáry
+        for (Line l : panel.getLines()) {
+            lineRasterizer.rasterize(l);
+        }
+
+        // Polygony
+        for (Polygon p : panel.getPolygons()) {
+            polygonRasterizer.rasterize(p, firstColor, null);
+        }
+    }
+
+    // Uložení dočasného polygonu do panelu
+    public void savePolygon() {
+        // Uloží polygon pokud je platný
+        if (isCurrentPolygonValid()) {
+            panel.getPolygons().add(currentPolygon);
+        }
+        currentPolygon = null;
+        currentPolygonSize = 0;
+        panel.clear();
+        rasterizeSavedObjectData();
+        panel.repaint();
+    }
+
+    public boolean isCurrentPolygonValid() {
+        if (currentPolygon == null) {
+            return false;
+        }
+        return currentPolygon.size() >= 3;
     }
 }
