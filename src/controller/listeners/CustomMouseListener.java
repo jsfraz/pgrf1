@@ -9,6 +9,7 @@ import java.awt.event.MouseMotionListener;
 import enums.Mode;
 import model.objectdata.Line;
 import model.objectdata.Point2D;
+import model.objectdata.Polygon;
 import model.rasterops.LineRasterizer;
 import model.rasterops.PolygonRasterizer;
 import view.Panel;
@@ -35,6 +36,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     // Vzdálenost pro editaci bodu
     private final int editDistance = 10;
+
+    // Polygon
+    // TODO Ukládat do panelu
+    private Polygon currentPolygon = null;
+    private int currentPolygonSize = 0;
 
     public CustomMouseListener(Panel panel, LineRasterizer lineRasterizer, PolygonRasterizer polygonRasterizer,
             Color firstColor, Color secondColor, Mode mode) {
@@ -89,6 +95,18 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         mouseActive = true;
         // Nastavení počátečního bodu
         prevPoint = new Point2D(e.getX(), e.getY());
+
+        if (!pointEditMode && mode == Mode.POLYGON) {
+            // Přidání bodu do polygonu
+            if (currentPolygon == null) {
+                currentPolygon = new Polygon();
+            }
+            currentPolygon.addItem(prevPoint);
+            currentPolygonSize++;
+            if (currentPolygonSize == 1) {
+                currentPolygonSize++;
+            }
+        }
     }
 
     @Override
@@ -101,15 +119,19 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         }
         panel.clear();
 
-        // Uložení nové čáry
         if (!pointEditMode) {
             switch (mode) {
                 case LINE:
+                    // Uložení nové čáry
                     Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), firstColor, secondColor);
                     panel.getLines().add(line);
                     break;
 
-                default:
+                case POLYGON:
+                    // Aktualizace posledního bodu polygonu
+                    Point2D lastPoint = currentPolygon.getLast();
+                    lastPoint.setX(e.getX());
+                    lastPoint.setY(e.getY());
                     break;
             }
         }
@@ -118,6 +140,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         for (Line l : panel.getLines()) {
             lineRasterizer.rasterize(l);
         }
+
+        // Vykreslení polygonů
+        polygonRasterizer.rasterize(currentPolygon, firstColor, null);
 
         panel.repaint();
     }
@@ -176,7 +201,15 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         lineRasterizer.rasterize(line);
                         break;
 
-                    default:
+                    case POLYGON:
+                        // Pružný polygon
+                        if (currentPolygonSize - currentPolygon.size() == 1) {
+                            currentPolygon.addItem(new Point2D(e.getX(), e.getY()));
+                        }
+                        Point2D lastPoint = currentPolygon.getLast();
+                        lastPoint.setX(e.getX());
+                        lastPoint.setY(e.getY());
+                        polygonRasterizer.rasterize(currentPolygon, firstColor, null);
                         break;
                 }
             } else if (editedLine != null && editedPoint != null) {
@@ -191,7 +224,8 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                 Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
                         255 - editedLine.getColor2().getGreen(),
                         255 - editedLine.getColor2().getBlue());
-                // TODO detekce který bod je editován (negativní pružná čára není vidět při tahu začátečního bodu)
+                // TODO detekce který bod je editován (negativní pružná čára není vidět při tahu
+                // začátečního bodu)
                 Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
                 // Vykreslení
                 lineRasterizer.rasterize(line);
