@@ -158,25 +158,51 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             Point2D editedPoint = null;
             if (pointEditMode) {
                 // Kontrola zda se myš nachází blízko bodu
-                for (Line l : panel.getLines()) {
-                    // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
-                    if (l.getStart().distanceTo(currentPoint) <= editDistance) {
-                        editedPoint = l.getStart();
-                        editedLine = l;
+                switch (mode) {
+                    case LINE:
+                        for (Line l : panel.getLines()) {
+                            // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
+                            if (l.getStart().distanceTo(currentPoint) <= editDistance) {
+                                editedPoint = l.getStart();
+                                editedLine = l;
+                                break;
+                            } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
+                                editedPoint = l.getEnd();
+                                editedLine = l;
+                                break;
+                            }
+                        }
+                        // Aktualizace souřadnic
+                        if (editedPoint != null && editedLine != null) {
+                            panel.setCursor(new Cursor(Cursor.MOVE_CURSOR));
+                            editedPoint.setX(currentPoint.getX());
+                            editedPoint.setY(currentPoint.getY());
+                        } else {
+                            panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+                        }
                         break;
-                    } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
-                        editedPoint = l.getEnd();
-                        editedLine = l;
+
+                    case POLYGON:
+                        for (Polygon p : panel.getPolygons()) {
+                            // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
+                            for (Point2D pt : p.getPoints()) {
+                                if (pt.distanceTo(currentPoint) <= editDistance) {
+                                    editedPoint = pt;
+                                    break;
+                                }
+                            }
+                            if (editedPoint != null)
+                                break;
+                        }
+                        // Aktualizace souřadnic
+                        if (editedPoint != null) {
+                            panel.setCursor(new Cursor(Cursor.MOVE_CURSOR));
+                            editedPoint.setX(currentPoint.getX());
+                            editedPoint.setY(currentPoint.getY());
+                        } else {
+                            panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+                        }
                         break;
-                    }
-                }
-                // Aktualizace souřadnic
-                if (editedPoint != null && editedLine != null) {
-                    panel.setCursor(new Cursor(Cursor.MOVE_CURSOR));
-                    editedPoint.setX(currentPoint.getX());
-                    editedPoint.setY(currentPoint.getY());
-                } else {
-                    panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
                 }
             }
 
@@ -209,23 +235,33 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         polygonRasterizer.rasterize(currentPolygon, negColor, null);
                         break;
                 }
-            } else if (editedLine != null && editedPoint != null) {
-                // TODO malý kruh kolem vybraného bodu
-                // Vykreslení pružné čáry (invertovaná barva) přes původní editovanou, aby
-                // nebylo nutné u
-                // úsečky evidovat
-                // atributem informaci o tom že je právě editována
-                Color negFirstColor = new Color(255 - editedLine.getColor1().getRed(),
-                        255 - editedLine.getColor1().getGreen(),
-                        255 - editedLine.getColor1().getBlue());
-                Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
-                        255 - editedLine.getColor2().getGreen(),
-                        255 - editedLine.getColor2().getBlue());
-                // TODO detekce který bod je editován (negativní pružná čára není vidět při tahu
-                // začátečního bodu)
-                Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
-                // Vykreslení
-                lineRasterizer.rasterize(line);
+            } else {
+                switch (mode) {
+                    case LINE:
+                        if (editedLine != null && editedPoint != null) {
+                            // TODO malý kruh kolem vybraného bodu
+                            // Vykreslení pružné čáry (invertovaná barva) přes původní editovanou, aby
+                            // nebylo nutné u
+                            // úsečky evidovat
+                            // atributem informaci o tom že je právě editována
+                            Color negFirstColor = new Color(255 - editedLine.getColor1().getRed(),
+                                    255 - editedLine.getColor1().getGreen(),
+                                    255 - editedLine.getColor1().getBlue());
+                            Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
+                                    255 - editedLine.getColor2().getGreen(),
+                                    255 - editedLine.getColor2().getBlue());
+                            // TODO detekce který bod je editován (negativní pružná čára není vidět při tahu
+                            // začátečního bodu)
+                            Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
+                            // Vykreslení
+                            lineRasterizer.rasterize(line);
+                        }
+                        break;
+
+                    case POLYGON:
+
+                        break;
+                }
             }
 
             panel.repaint();
@@ -239,15 +275,33 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             Point2D currentPoint = new Point2D(e.getX(), e.getY());
             boolean pointNear = false;
             // Kontrola zda se myš nachází blízko bodu
-            for (Line l : panel.getLines()) {
-                // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
-                if (l.getStart().distanceTo(currentPoint) <= editDistance) {
-                    pointNear = true;
+            switch (mode) {
+                case LINE:
+                    for (Line l : panel.getLines()) {
+                        // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
+                        if (l.getStart().distanceTo(currentPoint) <= editDistance) {
+                            pointNear = true;
+                            break;
+                        } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
+                            pointNear = true;
+                            break;
+                        }
+                    }
                     break;
-                } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
-                    pointNear = true;
+
+                case POLYGON:
+                    for (Polygon p : panel.getPolygons()) {
+                        // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
+                        for (Point2D pt : p.getPoints()) {
+                            if (pt.distanceTo(currentPoint) <= editDistance) {
+                                pointNear = true;
+                                break;
+                            }
+                        }
+                        if (pointNear)
+                            break;
+                    }
                     break;
-                }
             }
             // Aktualizace souřadnic
             if (pointNear) {

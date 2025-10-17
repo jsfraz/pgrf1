@@ -9,7 +9,6 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.awt.event.MouseMotionListener;
 
 import javax.swing.JColorChooser;
 import javax.swing.JLabel;
@@ -119,6 +118,9 @@ public class Controller2D implements Controller {
 
                     // Editační mód
                     case KeyEvent.VK_E:
+                        if (mouseListener.getMode() == Mode.POLYGON) {
+                            mouseListener.savePolygon();
+                        }
                         mouseListener.setPointEditMode(!mouseListener.isPointEditMode());
                         updateStatusLabel();
                         // Kurzor
