@@ -11,7 +11,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
     }
 
     @Override
-    public void drawLine(int x1, int y1, int x2, int y2, Color color1, Color color2) {
+    public void drawLine(int x1, int y1, int x2, int y2, Color color1, Color color2, boolean angle) {
         // Kontrola pro speciální případy
         if (x1 == x2 && y1 == y2) {
             // Stejný bod, vykresli pouze jeden pixel
@@ -23,12 +23,48 @@ public class LineRasterizerTrivial extends LineRasterizer {
         int dx = x2 - x1;
         int dy = y2 - y1;
 
+        // Zarovnání na pravé a diagonální úhly
+        if (angle) {
+            // Absolutní hodnoty
+            int absDx = Math.abs(dx);
+            int absDy = Math.abs(dy);
+            
+            // Určení úhlu podle poměru dx a dy
+            double ratio = (absDy == 0) ? Double.MAX_VALUE : (double) absDx / absDy;
+            
+            if (ratio > 2.41) { // Blíž k horizontální čáře (0° nebo 180°)
+                y2 = y1; // Vodorovná čára
+            } else if (ratio < 0.41) { // Blíž k vertikální čáře (90° nebo 270°)
+                x2 = x1; // Svislá čára
+            } else { // Diagonální čára (45°, 135°, 225° nebo 315°)
+                // Úprava aby byl zachován směr ale délka v obou osách byla stejná
+                int min = Math.min(absDx, absDy);
+                
+                // Nové souřadnice se zachováním správného směru
+                if (dx >= 0) {
+                    x2 = x1 + min;
+                } else {
+                    x2 = x1 - min;
+                }
+                
+                if (dy >= 0) {
+                    y2 = y1 + min;
+                } else {
+                    y2 = y1 - min;
+                }
+            }
+            
+            // Přepočítání dx a dy po změně bodu (x2, y2)
+            dx = x2 - x1;
+            dy = y2 - y1;
+        }
+
         // 2. if abs(dx) > abs(dy) (iterate by x)
         if (Math.abs(dx) > Math.abs(dy)) {
             // 3. if x1 > x2:
             // prohod (x1, y1) s (x2, y2) - draw(x2, y2, x1, y1)
             if (x1 > x2) {
-                drawLine(x2, y2, x1, y1, color1, color2);
+                drawLine(x2, y2, x1, y1, color1, color2, angle);
             } else {
                 // Kontrola dělení nulou pro směrnici
                 if (x2 - x1 != 0) {
@@ -41,10 +77,12 @@ public class LineRasterizerTrivial extends LineRasterizer {
                             raster.setPixel(x, y, color1.getRGB());
                         } else {
                             // Interpolace barev
-                            int r = (int) (color1.getRed() + (color2.getRed() - color1.getRed()) * (x - x1) / (x2 - x1));
+                            int r = (int) (color1.getRed()
+                                    + (color2.getRed() - color1.getRed()) * (x - x1) / (x2 - x1));
                             int g = (int) (color1.getGreen()
                                     + (color2.getGreen() - color1.getGreen()) * (x - x1) / (x2 - x1));
-                            int b = (int) (color1.getBlue() + (color2.getBlue() - color1.getBlue()) * (x - x1) / (x2 - x1));
+                            int b = (int) (color1.getBlue()
+                                    + (color2.getBlue() - color1.getBlue()) * (x - x1) / (x2 - x1));
 
                             raster.setPixel(x, y, new Color(r, g, b).getRGB());
                         }
@@ -60,9 +98,12 @@ public class LineRasterizerTrivial extends LineRasterizer {
                             // Interpolace barev podle y
                             int r, g, b;
                             if (y2 - y1 != 0) {
-                                r = (int) (color1.getRed() + (color2.getRed() - color1.getRed()) * (y - y1) / (y2 - y1));
-                                g = (int) (color1.getGreen() + (color2.getGreen() - color1.getGreen()) * (y - y1) / (y2 - y1));
-                                b = (int) (color1.getBlue() + (color2.getBlue() - color1.getBlue()) * (y - y1) / (y2 - y1));
+                                r = (int) (color1.getRed()
+                                        + (color2.getRed() - color1.getRed()) * (y - y1) / (y2 - y1));
+                                g = (int) (color1.getGreen()
+                                        + (color2.getGreen() - color1.getGreen()) * (y - y1) / (y2 - y1));
+                                b = (int) (color1.getBlue()
+                                        + (color2.getBlue() - color1.getBlue()) * (y - y1) / (y2 - y1));
                             } else {
                                 r = color1.getRed();
                                 g = color1.getGreen();
@@ -77,7 +118,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
             // 4. if y1 > y2:
             // prohod (x1, y1) s (x2, y2)
             if (y1 > y2) {
-                drawLine(x2, y2, x1, y1, color1, color2);
+                drawLine(x2, y2, x1, y1, color1, color2, angle);
             } else {
                 // Kontrola dělení nulou pro směrnici
                 if (y2 - y1 != 0) {
@@ -90,10 +131,12 @@ public class LineRasterizerTrivial extends LineRasterizer {
                             raster.setPixel(x, y, color1.getRGB());
                         } else {
                             // Interpolace barev
-                            int r = (int) (color1.getRed() + (color2.getRed() - color1.getRed()) * (y - y1) / (y2 - y1));
+                            int r = (int) (color1.getRed()
+                                    + (color2.getRed() - color1.getRed()) * (y - y1) / (y2 - y1));
                             int g = (int) (color1.getGreen()
                                     + (color2.getGreen() - color1.getGreen()) * (y - y1) / (y2 - y1));
-                            int b = (int) (color1.getBlue() + (color2.getBlue() - color1.getBlue()) * (y - y1) / (y2 - y1));
+                            int b = (int) (color1.getBlue()
+                                    + (color2.getBlue() - color1.getBlue()) * (y - y1) / (y2 - y1));
 
                             raster.setPixel(x, y, new Color(r, g, b).getRGB());
                         }
@@ -109,9 +152,12 @@ public class LineRasterizerTrivial extends LineRasterizer {
                             // Interpolace podle x
                             int r, g, b;
                             if (x2 - x1 != 0) {
-                                r = (int) (color1.getRed() + (color2.getRed() - color1.getRed()) * (x - x1) / (x2 - x1));
-                                g = (int) (color1.getGreen() + (color2.getGreen() - color1.getGreen()) * (x - x1) / (x2 - x1));
-                                b = (int) (color1.getBlue() + (color2.getBlue() - color1.getBlue()) * (x - x1) / (x2 - x1));
+                                r = (int) (color1.getRed()
+                                        + (color2.getRed() - color1.getRed()) * (x - x1) / (x2 - x1));
+                                g = (int) (color1.getGreen()
+                                        + (color2.getGreen() - color1.getGreen()) * (x - x1) / (x2 - x1));
+                                b = (int) (color1.getBlue()
+                                        + (color2.getBlue() - color1.getBlue()) * (x - x1) / (x2 - x1));
                             } else {
                                 r = color1.getRed();
                                 g = color1.getGreen();

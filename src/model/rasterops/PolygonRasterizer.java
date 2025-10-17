@@ -13,7 +13,7 @@ public class PolygonRasterizer {
         this.lineRasterizer = liner;
     }
 
-    public void rasterize(Polygon polygon, Color color1, Color color2) {
+    public void rasterize(Polygon polygon, Color color1, Color color2, boolean angle) {
         // TODO podminka pro velikost polygonu
         for (int i = 0; i < polygon.size(); i++) {
             Point2D p1 = polygon.getItem(i);
@@ -26,7 +26,8 @@ public class PolygonRasterizer {
                     p2.getX(),
                     p2.getY(),
                     color1,
-                    color2
+                    color2,
+                    angle
             );
         }
     }

@@ -42,6 +42,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     private int currentPolygonSize = 0;
     private Point2D pointToDelete = null;
 
+    // Úhlování (zarovnaná úsečka)
+    private boolean angle = false;
+
     public CustomMouseListener(Panel panel, LineRasterizer lineRasterizer, PolygonRasterizer polygonRasterizer,
             Color firstColor, Color secondColor, Mode mode) {
         this.panel = panel;
@@ -74,6 +77,14 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     public void setPointEditMode(boolean pointEditMode) {
         this.pointEditMode = pointEditMode;
+    }
+
+    public boolean isAngle() {
+        return angle;
+    }
+
+    public void setAngle(boolean angle) {
+        this.angle = angle;
     }
 
     /* MouseListener */
@@ -139,7 +150,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         rasterizeSavedObjectData();
         // Vykreslení dočasného polygonu
         if (mode == Mode.POLYGON && currentPolygon != null) {
-            polygonRasterizer.rasterize(currentPolygon, firstColor, null);
+            polygonRasterizer.rasterize(currentPolygon, firstColor, null, angle);
         }
 
         panel.repaint();
@@ -219,7 +230,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                                 255 - secondColor.getBlue());
                         Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negSecondColor, negFirstColor);
                         // Vykreslení
-                        lineRasterizer.rasterize(line);
+                        lineRasterizer.rasterize(line, angle);
                         break;
 
                     case POLYGON:
@@ -232,7 +243,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         Point2D lastPoint = currentPolygon.getLast();
                         lastPoint.setX(e.getX());
                         lastPoint.setY(e.getY());
-                        polygonRasterizer.rasterize(currentPolygon, negColor, null);
+                        polygonRasterizer.rasterize(currentPolygon, negColor, null, angle);
                         break;
                 }
             } else {
@@ -254,7 +265,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                             // začátečního bodu)
                             Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
                             // Vykreslení
-                            lineRasterizer.rasterize(line);
+                            lineRasterizer.rasterize(line, angle);
                         }
                         break;
 
@@ -276,7 +287,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                                 // TODO malý kruh kolem vybraného bodu
                                 Color negColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
                                         255 - firstColor.getBlue());
-                                polygonRasterizer.rasterize(editedPolygon, negColor, null);
+                                polygonRasterizer.rasterize(editedPolygon, negColor, null, angle);
                             }
                         }
                         break;
@@ -340,12 +351,12 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     private void rasterizeSavedObjectData() {
         // Čáry
         for (Line l : panel.getLines()) {
-            lineRasterizer.rasterize(l);
+            lineRasterizer.rasterize(l, angle);
         }
 
         // Polygony
         for (Polygon p : panel.getPolygons()) {
-            polygonRasterizer.rasterize(p, firstColor, null);
+            polygonRasterizer.rasterize(p, firstColor, null, angle);
         }
     }
 
