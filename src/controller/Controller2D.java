@@ -138,13 +138,19 @@ public class Controller2D implements Controller {
                             mouseListener.savePolygon();
                             updateStatusLabel();
                         }
+                        break;
+
+                    // Smazání bodu
+                    case KeyEvent.VK_DELETE:
+                        mouseListener.deleteSelectedPoint();
+                        break;
                 }
             }
         });
         panel.addMouseListener(new MouseListener() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                
+
             }
 
             @Override
@@ -167,7 +173,6 @@ public class Controller2D implements Controller {
             public void mouseReleased(MouseEvent e) {
                 //
             }
-            
         });
     }
 
@@ -178,7 +183,8 @@ public class Controller2D implements Controller {
         statusLabel.setText(String.format(
                 "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span> | Uložit polygon <span style='color: %s;'>(Enter)</span></html>",
                 firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name(),
-                mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode(), mouseListener.isCurrentPolygonValid() ? "#00ff00" : "#ff0000"));
+                mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode(),
+                mouseListener.isCurrentPolygonValid() ? "#00ff00" : "#ff0000"));
     }
 
     // https://github.com/jsfraz/svg-editor/blob/9063b8fb651fc2706d42df8f8eeaf4cd9daaa328/src/main/java/cz/josefraz/utils/ColorUtils.java#L7C5-L9C6

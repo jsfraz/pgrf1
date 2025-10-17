@@ -38,9 +38,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     private final int editDistance = 10;
 
     // Polygon
-    // TODO Ukládat do panelu
     private Polygon currentPolygon = null;
     private int currentPolygonSize = 0;
+    private Point2D pointToDelete = null;
 
     public CustomMouseListener(Panel panel, LineRasterizer lineRasterizer, PolygonRasterizer polygonRasterizer,
             Color firstColor, Color secondColor, Mode mode) {
@@ -259,7 +259,26 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         break;
 
                     case POLYGON:
-
+                        // Nalezení polygonu podle instance body
+                        Polygon editedPolygon = null;
+                        if (editedPoint != null) {
+                            for (Polygon p : panel.getPolygons()) {
+                                for (Point2D pt : p.getPoints()) {
+                                    if (pt == editedPoint) {
+                                        editedPolygon = p;
+                                        break;
+                                    }
+                                }
+                                if (editedPolygon != null)
+                                    break;
+                            }
+                            if (editedPolygon != null) {
+                                // TODO malý kruh kolem vybraného bodu
+                                Color negColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
+                                        255 - firstColor.getBlue());
+                                polygonRasterizer.rasterize(editedPolygon, negColor, null);
+                            }
+                        }
                         break;
                 }
             }
@@ -274,6 +293,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             // Kurzor editace bodu
             Point2D currentPoint = new Point2D(e.getX(), e.getY());
             boolean pointNear = false;
+            Point2D foundPointToDelete = null;
             // Kontrola zda se myš nachází blízko bodu
             switch (mode) {
                 case LINE:
@@ -281,9 +301,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         // Nalezení prvního nejbližšího bodu (prvního podle pořadní v seznamu)
                         if (l.getStart().distanceTo(currentPoint) <= editDistance) {
                             pointNear = true;
+                            foundPointToDelete = l.getStart();
                             break;
                         } else if (l.getEnd().distanceTo(currentPoint) < editDistance) {
                             pointNear = true;
+                            foundPointToDelete = l.getEnd();
                             break;
                         }
                     }
@@ -295,6 +317,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         for (Point2D pt : p.getPoints()) {
                             if (pt.distanceTo(currentPoint) <= editDistance) {
                                 pointNear = true;
+                                foundPointToDelete = pt;
                                 break;
                             }
                         }
@@ -303,6 +326,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     }
                     break;
             }
+            pointToDelete = foundPointToDelete;
             // Aktualizace souřadnic
             if (pointNear) {
                 panel.setCursor(new Cursor(Cursor.MOVE_CURSOR));
@@ -338,10 +362,54 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         panel.repaint();
     }
 
+    // Kontrola polygonu
     public boolean isCurrentPolygonValid() {
         if (currentPolygon == null) {
             return false;
         }
         return currentPolygon.size() >= 3;
+    }
+
+    // Smazání vybraného bodu
+    public void deleteSelectedPoint() {
+        if (pointToDelete != null) {
+            // Smazání bodu
+            switch (mode) {
+                case LINE:
+                // Smazání čáry podle bodu
+                    Line lineToRemove = null;
+                    for (Line l : panel.getLines()) {
+                        if (l.getStart() == pointToDelete || l.getEnd() == pointToDelete) {
+                            lineToRemove = l;
+                            break;
+                        }
+                    }
+                    if (lineToRemove != null) {
+                        panel.getLines().remove(lineToRemove);
+                    }
+                    break;
+
+                case POLYGON:
+                    Polygon polygonToRemove = null;
+                    for (Polygon p : panel.getPolygons()) {
+                        if (p.getPoints().contains(pointToDelete)) {
+                            p.removeItem(pointToDelete);
+                            // Smazat celý polygon
+                            if (p.size() < 3) {
+                                polygonToRemove = p;
+                            }
+                            break;
+                        }
+                    }
+                    if (polygonToRemove != null) {
+                        panel.getPolygons().remove(polygonToRemove);
+                    }
+                    break;
+            }
+            pointToDelete = null;
+            panel.clear();
+            rasterizeSavedObjectData();
+            panel.repaint();
+        }
     }
 }

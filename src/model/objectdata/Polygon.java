@@ -64,4 +64,8 @@ public class Polygon {
 
         return nearest;
     }
+
+    public void removeItem(Point2D point) {
+        this.points.remove(point);
+    }
 }
