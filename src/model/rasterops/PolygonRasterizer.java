@@ -14,10 +14,8 @@ public class PolygonRasterizer {
     }
 
     public void rasterize(Polygon polygon, Color color1, Color color2, boolean angle) {
-        // TODO podminka pro velikost polygonu
         for (int i = 0; i < polygon.size(); i++) {
             Point2D p1 = polygon.getItem(i);
-            // TODO pridat podmienku
             Point2D p2 = polygon.getItem((i + 1) % polygon.size());
 
             lineRasterizer.drawLine(

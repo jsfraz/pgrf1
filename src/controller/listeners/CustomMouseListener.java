@@ -150,7 +150,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         rasterizeSavedObjectData();
         // Vykreslení dočasného polygonu
         if (mode == Mode.POLYGON && currentPolygon != null) {
-            polygonRasterizer.rasterize(currentPolygon, firstColor, null, angle);
+            polygonRasterizer.rasterize(currentPolygon, firstColor, null, false);
         }
 
         panel.repaint();
@@ -243,14 +243,14 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         Point2D lastPoint = currentPolygon.getLast();
                         lastPoint.setX(e.getX());
                         lastPoint.setY(e.getY());
-                        polygonRasterizer.rasterize(currentPolygon, negColor, null, angle);
+                        polygonRasterizer.rasterize(currentPolygon, negColor, null, false);
                         break;
                 }
             } else {
                 switch (mode) {
                     case LINE:
                         if (editedLine != null && editedPoint != null) {
-                            // TODO malý kruh kolem vybraného bodu
+                            // TODO Možná malý kruh kolem vybraného bodu
                             // Vykreslení pružné čáry (invertovaná barva) přes původní editovanou, aby
                             // nebylo nutné u
                             // úsečky evidovat
@@ -261,7 +261,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                             Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
                                     255 - editedLine.getColor2().getGreen(),
                                     255 - editedLine.getColor2().getBlue());
-                            // TODO detekce který bod je editován (negativní pružná čára není vidět při tahu
+                            // FIXME detekce který bod je editován (negativní pružná čára není vidět při tahu
                             // začátečního bodu)
                             Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
                             // Vykreslení
@@ -284,10 +284,10 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                                     break;
                             }
                             if (editedPolygon != null) {
-                                // TODO malý kruh kolem vybraného bodu
+                                // TODO Možná malý kruh kolem vybraného bodu
                                 Color negColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
                                         255 - firstColor.getBlue());
-                                polygonRasterizer.rasterize(editedPolygon, negColor, null, angle);
+                                polygonRasterizer.rasterize(editedPolygon, negColor, null, false);
                             }
                         }
                         break;
@@ -356,7 +356,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
         // Polygony
         for (Polygon p : panel.getPolygons()) {
-            polygonRasterizer.rasterize(p, firstColor, null, angle);
+            polygonRasterizer.rasterize(p, firstColor, null, false);
         }
     }
 

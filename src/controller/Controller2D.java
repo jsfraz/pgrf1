@@ -205,7 +205,7 @@ public class Controller2D implements Controller {
         String firstColorHex = colorToHex(firstColor);
         String secondColorHex = colorToHex(secondColor);
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span> | Uložit polygon <span style='color: %s;'>(Enter)</span> Smazat bod <span style='color: gray;'>(Del)</span> | Zarovnání: <b style='color: %s;'>%b</b> <span style='color: gray;'>(Shift)</span></html>",
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span> | Uložit polygon <span style='color: %s;'>(Enter)</span> | Smazat bod <span style='color: gray;'>(Del)</span> | Zarovnání: <b style='color: %s;'>%b</b> <span style='color: gray;'>(Shift)</span></html>",
                 firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name(),
                 mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode(),
                 mouseListener.isCurrentPolygonValid() ? "#00ff00" : "#ff0000",

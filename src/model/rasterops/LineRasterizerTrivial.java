@@ -10,6 +10,13 @@ public class LineRasterizerTrivial extends LineRasterizer {
         super(raster);
     }
 
+    // Triviální algoritmus
+    // - Pracuje s plovucí desetinnou čárkou
+    // - Tím pádem zaokrouhluje výsledek na nejbližší celočíselnou hodnotu
+    // Výhody:
+    // - Jednoduchá implementace
+    // Nevýhody:
+    // - Pro úsečky do určitých kvadrantů je třeba ho modifikovat
     @Override
     public void drawLine(int x1, int y1, int x2, int y2, Color color1, Color color2, boolean angle) {
         // Kontrola pro speciální případy
