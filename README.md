@@ -2,44 +2,53 @@
 
 [![wakatime](https://wakatime.com/badge/user/992c0ad1-7dae-4115-9198-1ba533452d32/project/ee654c72-d991-486e-a246-b3d29a6c691e.svg)](https://wakatime.com/badge/user/992c0ad1-7dae-4115-9198-1ba533452d32/project/ee654c72-d991-486e-a246-b3d29a6c691e)
 
-## Úloha 1: Rasterizace úsečky, čáry s barevným přechodem a n-úhelníku
+## Úloha 2: Vyplnění a ořezání n-úhelníkové oblasti
 
-1. Vytvořte program pro kreslení úsečky zadané dvěma libovolnými koncovými body ```[x1,y1]``` a ```[x2,y2]```.
-    - Koncové body zadávejte *interaktivně* pomocí tzv. pružné čáry.
-    - ***Stisknutím tlačítka myši*** zadáte první vrchol, při tažení myší se bude vykreslovat aktuální úsečka společně s již vykreslenou scénou a při uvolnění tlačítka se potvrdí koncový vrchol.
+Navažte na předchozí úlohu implementující zadávání a vykreslování vyplněného polygonu (n-úhelníku).
 
-2. Vytvořte si vhodnou třídu **Polygon** pro ukládání vrcholů. Je vhodnější ukládat vrcholy ne hrany z důvodu zajištění uzavřenosti útvaru, viz druhá úloha.
-    - Vrcholy zadávejte interaktivně: stisknutím tlačítka myši vytvořte nový bod spojený s dvěma již vytvořenými vrcholy, např. s prvním a posledním.
-    - Tažením kreslete pružnou čáru k oběma vrcholům a uvolněním tlačítka přidejte bod do seznamu vrcholů n-úhelníku.
+1. Implementujte algoritmus **semínkového vyplnění** rastrově zadané oblasti.
+   - Myší zadanou hranici oblasti vykreslete na rastrovou plochu plátna barvou odlišnou od barvy vyplnění.
+   - ***Stisknutím tlačítka myši*** Kliknutím vyberte počáteční pixel záplavového algoritmu a plochu vybarvěte.
+   - Uvažujte **dvě možnosti** hraniční podmínky vyplňování. Jednak **omezení barvou pozadí** a jednak **barvou hranice**. Viz prezentace *Kurz PGRF1 Oliva -> Oznámení -> Cvičení Šteflovič -> Prezentace c05*.
 
-3. Přidejte řežim (po stisku klávesy ```Shift```) pro kreslení vodorovných, svislých a úhlopříčných úseček. První bod je zadán stiskem, druhý určen na základě polohy při tažení myši, tak aby se vybral nejbližší koncový bod z možné vodorovné, svislé nebo úhlopříčné úsečky.
+2. Implementujte funkci pro **kreslení obdelníka** zadaného *základnou* a třetím bodem jehož vzdálenost od základny určuje jeho *výšku*.
+   - Zadání základny obdelníka: stisk plus tažení myši.
+   - Následně zadání výšky obdelníka: výběr bodu kliknutím v prostoru.
+   - Pro uložení vytvořte speciální třídu dědící z třídy *Polygon*.
 
-4. Implementujte algoritmus vykreslující úsečku s **barevným přechodem** mezi dvěma koncovými barevnými odstíny.
+3. Implementujte algoritmus **ořezání** libovolného uzavřeného n-úhelníku konvexním polygonem.
+   - Ořezávací polygon může být fixně zadán a MUSÍ mít alespoň **pět vrcholů**. Oba útvary, ořezávaný i ořezávací, jsou zadány polygonem tvořících jejich obvod (geometricky zadaná hranice).
+   - Ořezávací polygon uvažujte pouze jako konvexní, případně s kladnou i zápornou orientací vrcholů.
+
+4. Implementujte Scan-line algoritmus vyplnění geometricky zadané plochy n-úhelníku, který je výsledkem ořezání v předchozím kroku.
 
 5. Implementujte funkci na klávesu ```C``` pro mazání plátna a všech datových struktur.
 
-K implementaci použijte rozhraní a třídy definované na cvičeních. Třídy případně upravte nebo doplňte o potřebné metody.
-Návrhy třídy Point, Line a LineRasterizer naleznete v modulu task1 (viz Oliva -> Obsah -> Ukázky a návody). Nebo v hlavní větvi tohoto repozitáře.  Tyto ukázky aplikačního řešení nejsou dogma, můžete je modifikovat nebo navrhnout vlastní. **Snažte se o rozdělení aplikace na smysluplné třídy a zachovejte koncept rozhraní a tříd Raster, Point, Line a LineRasterizer.**
+6. Nutno mít vytvořený GITový repozitář s výsledným kódem.
+
+***K implementaci použijte rozhraní a třídy definované na cvičeních. Třídy případně upravte nebo doplňte o potřebné metody.***
+
+Návrhy pro tuto úlohy naleznete v modulu *task2* (viz *Kurz PGRF1 Oliva -> Obsah -> Ukázky a návody*). Nebo v hlavní větvi tohoto repozitáře. Tyto ukázky aplikačního řešení nejsou dogma, můžete je modifikovat nebo navrhnout vlastní.
 
 ### Bonusy
 #### Bonus 1
-Upravte program tak, aby bylo možné souřadnice jednotlivých vrcholů editovat myší. Například při stisku pravého tlačítka myši naleznete nejbližší vrchol a tažením mu nastavíte novou souřadnici. Podobně i přidávání nových vrcholů bude nový vrchol umístěn do nejbližší hrany.
+Doplňte možnost editace již zadaného n-úhelníku, změna pozice vrcholu, případně smazání stávajícího či přidání nového vrcholu.
 
 #### Bonus 2
-Implementujte algoritmus vykreslující hladkou úsečku za pomoci libovolného anti-aliasing algoritmu.
+Při vyplňovaní **rastrově** i **vektorově** zadané hranice implementujte také variantu vyplnění útvaru pravidelně se opakujícím vzorem zadaným předpisem v rozhraní **PatternFill**.
 
 #### Bonus 3
-Vytvořte si GITový repozitář a pravidelně commitujte postup.
+Implementace Seed Fill algoritmu pomocí **fronty** či **zásobníku**.
 
 #### Bonus 4
-Projekt můžete obohatit o UI, případně naimplementovat funkci přiblížení canvasu.
+Pravidelný a vhodně okomentovaný commit do GITového repozitáře.
 
 ### Hodnocení
 
 Při hodnocení je kladen důraz na **funkčnost** programu pro libovolně zadané koncové body, na **přesnost** vykreslení a na kvalitu návrhu a čitelnost kódu. Kód vhodně rozdělte do rozhraní a tříd. **Kód očistěte** od ladicích či pokusných nefunkčních částí.
 
 ### Termín odevzdání
-Do pátku **17.10.2025, 23:59**.
+Do pátku **14.11.2025, 23:59**.
 Odevzdávejte prostřednictvím BB (Olivy), před odevzdáním si znovu přečtěte pravidla odevzdávání semestrálních projektů a průběžných úloh (Viz níže).
 Odevzdání úlohy si prosím nenechávejte na poslední chvíli!
 
@@ -47,7 +56,7 @@ Odevzdání úlohy si prosím nenechávejte na poslední chvíli!
 
 Projekty odevzdávejte prostřednictvím Blackboard (BB - Oliva):
 
-    Kurz PGRF1 -> Úkoly -> Úloha 1 (klikněte na název úkolu)
+    Kurz PGRF1 -> Úkoly -> Úloha 2 (klikněte na název úkolu)
 
 - Veškeré soubory související s prací odevzdávejte zabalené v archivu ve formátu **zip** (případně rar, 7z, …).
     - Soubor pojmenujte ve tvaru **cviceni_prijmeni_jmeno.zip** bez ***diakritiky*** (např. c03_novak_vaclav.zip případně kf_novak_vaclav.zip).
@@ -68,7 +77,7 @@ c0X_novak_vaclav.zip
     │   └─   PROGRAMU
     │
     └── doc
-        └─   PozadavkyPGRF1_Task1_2025.docx
+        └─   PozadavkyPGRF1_Task2_2025.docx
 ```
 
 - Jeden hlavní adresář pojmenovaný stejně jako soubor archivu (např. c03_novak_vaclav případně kf_novak_vaclav)

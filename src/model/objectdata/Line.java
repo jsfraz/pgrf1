@@ -36,4 +36,24 @@ public class Line {
     public Color getColor2() {
         return color2;
     }
+
+    public boolean isHorizontal() {
+        return start.getY() == end.getY();
+    }
+
+    // Prohození y1 a y2
+    public void orientate() {
+        // TODO
+    }
+
+    // Zjistí zda existuje průsečík scanline s hranou
+    public boolean intersectionExists(int scanlineY) {
+        return isHorizontal() && start.getY() == scanlineY;
+    }
+
+    // Vypočítá průsečík scanline s hranou
+    public int getIntersection(int y) {
+        // TODO
+        return 0;
+    }
 }
