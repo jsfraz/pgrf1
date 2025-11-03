@@ -12,6 +12,7 @@ import model.objectdata.Point2D;
 import model.objectdata.Polygon;
 import model.rasterops.LineRasterizer;
 import model.rasterops.PolygonRasterizer;
+import model.rasterops.filler.SeedFill;
 import view.Panel;
 
 // Třída pro události myši - čáry
@@ -21,6 +22,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     // Rasterizery
     private LineRasterizer lineRasterizer;
     private PolygonRasterizer polygonRasterizer;
+    private SeedFill seedFill;
 
     // Pružné vykreslení
     private static boolean mouseActive = false;
@@ -50,6 +52,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         this.panel = panel;
         this.lineRasterizer = lineRasterizer;
         this.polygonRasterizer = polygonRasterizer;
+        this.seedFill = new SeedFill(panel.getRaster());
         this.firstColor = firstColor;
         this.secondColor = secondColor;
         this.mode = mode;
@@ -103,25 +106,35 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     @Override
     public void mousePressed(MouseEvent e) {
-        mouseActive = true;
-        // Nastavení počátečního bodu
-        prevPoint = new Point2D(e.getX(), e.getY());
+        if (mode.equals(Mode.FILL)) {
+            // Seed fill
+            seedFill.seedFill4(e.getX(), e.getY(), Color.red);
+            panel.repaint();
+        } else {
+            mouseActive = true;
+            // Nastavení počátečního bodu
+            prevPoint = new Point2D(e.getX(), e.getY());
 
-        if (!pointEditMode && mode == Mode.POLYGON) {
-            // Přidání bodu do polygonu
-            if (currentPolygon == null) {
-                currentPolygon = new Polygon();
-            }
-            currentPolygon.addItem(prevPoint);
-            currentPolygonSize++;
-            if (currentPolygonSize == 1) {
+            if (!pointEditMode && mode == Mode.POLYGON) {
+                // Přidání bodu do polygonu
+                if (currentPolygon == null) {
+                    currentPolygon = new Polygon();
+                }
+                currentPolygon.addItem(prevPoint);
                 currentPolygonSize++;
+                if (currentPolygonSize == 1) {
+                    currentPolygonSize++;
+                }
             }
         }
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
+        if (mode.equals(Mode.FILL)) {
+            return;
+        }
+
         mouseActive = false;
         if (!pointEditMode) {
             panel.setCursor(new Cursor(Cursor.CROSSHAIR_CURSOR));
@@ -143,6 +156,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     Point2D lastPoint = currentPolygon.getLast();
                     lastPoint.setX(e.getX());
                     lastPoint.setY(e.getY());
+                    break;
+                
+                default:
                     break;
             }
         }
@@ -261,7 +277,8 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                             Color negSecondColor = new Color(255 - editedLine.getColor2().getRed(),
                                     255 - editedLine.getColor2().getGreen(),
                                     255 - editedLine.getColor2().getBlue());
-                            // FIXME detekce který bod je editován (negativní pružná čára není vidět při tahu
+                            // FIXME detekce který bod je editován (negativní pružná čára není vidět při
+                            // tahu
                             // začátečního bodu)
                             Line line = new Line(editedLine.getStart(), currentPoint, negSecondColor, negFirstColor);
                             // Vykreslení
@@ -387,7 +404,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             // Smazání bodu
             switch (mode) {
                 case LINE:
-                // Smazání čáry podle bodu
+                    // Smazání čáry podle bodu
                     Line lineToRemove = null;
                     for (Line l : panel.getLines()) {
                         if (l.getStart() == pointToDelete || l.getEnd() == pointToDelete) {

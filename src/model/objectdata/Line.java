@@ -43,7 +43,13 @@ public class Line {
 
     // Prohození y1 a y2
     public void orientate() {
-        // TODO
+        if (start.getY() > end.getY()) {
+            Point2D temp = new Point2D(start.getX(), start.getY());
+            start.setX(end.getX());
+            start.setY(end.getY());
+            end.setX(temp.getX());
+            end.setY(temp.getY());
+        }
     }
 
     // Zjistí zda existuje průsečík scanline s hranou
@@ -53,7 +59,10 @@ public class Line {
 
     // Vypočítá průsečík scanline s hranou
     public int getIntersection(int y) {
-        // TODO
-        return 0;
+        if (isHorizontal()) {
+            return start.getX();
+        }
+        double slope = (double) (end.getY() - start.getY()) / (end.getX() - start.getX());
+        return (int) ((y - start.getY()) / slope + start.getX());
     }
 }
