@@ -12,6 +12,7 @@ import model.objectdata.Point2D;
 import model.objectdata.Polygon;
 import model.rasterops.LineRasterizer;
 import model.rasterops.PolygonRasterizer;
+import model.rasterops.filler.ScanLine;
 import model.rasterops.filler.SeedFill;
 import view.Panel;
 
@@ -23,6 +24,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     private LineRasterizer lineRasterizer;
     private PolygonRasterizer polygonRasterizer;
     private SeedFill seedFill;
+    private ScanLine scanLine;
 
     // Pružné vykreslení
     private static boolean mouseActive = false;
@@ -110,6 +112,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             // Seed fill
             seedFill.seedFill4(e.getX(), e.getY(), Color.red);
             panel.repaint();
+        } else if (mode.equals(Mode.FILL2)) {
+            // ScanLine
+            this.scanLine = new ScanLine(currentPolygon, lineRasterizer, polygonRasterizer);
+            scanLine.fill();
+            panel.repaint();
         } else {
             mouseActive = true;
             // Nastavení počátečního bodu
@@ -131,7 +138,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        if (mode.equals(Mode.FILL)) {
+        if (mode.equals(Mode.FILL) || mode.equals(Mode.FILL2)) {
             return;
         }
 
@@ -157,7 +164,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     lastPoint.setX(e.getX());
                     lastPoint.setY(e.getY());
                     break;
-                
+
                 default:
                     break;
             }
@@ -230,6 +237,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                             panel.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
                         }
                         break;
+                    
+                default:
+                    break;
                 }
             }
 
@@ -261,6 +271,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         lastPoint.setY(e.getY());
                         polygonRasterizer.rasterize(currentPolygon, negColor, null, false);
                         break;
+                    
+                default:
+                    break;
                 }
             } else {
                 switch (mode) {
@@ -308,6 +321,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                             }
                         }
                         break;
+
+                    default:
+                        break;
                 }
             }
 
@@ -352,6 +368,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         if (pointNear)
                             break;
                     }
+                    break;
+
+                default:
                     break;
             }
             pointToDelete = foundPointToDelete;
@@ -432,6 +451,9 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     if (polygonToRemove != null) {
                         panel.getPolygons().remove(polygonToRemove);
                     }
+                    break;
+
+                default:
                     break;
             }
             pointToDelete = null;
