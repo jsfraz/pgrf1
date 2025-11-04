@@ -27,24 +27,24 @@ public class ScanLine {
             return;
         }
 
-        // 1. část - vytvoření seznamu hran
+        // Vytvoření seznamu hran
         List<Line> edges = new ArrayList<>();
 
-        // Iteruji přes všechny body polygonu a vytvářím hrany
+        // Iterace přes všechny body polygonu a vytvoření hran
         for (int i = 0; i < poly.size(); i++) {
             Point2D p1 = poly.getItem(i);
-            Point2D p2 = poly.getItem((i + 1) % poly.size()); // Poslední bod se spojí s prvním
+            Point2D p2 = poly.getItem((i + 1) % poly.size()); // Spojení posledního s prvním
             
             Line edge = new Line(p1.getX(), p1.getY(), p2.getX(), p2.getY(), null, null);
             
-            // Pokud hrana není horizontální, orientuji ji a přidám do seznamu
+            // Pokud hrana není horizontální, orientovat
             if (!edge.isHorizontal()) {
                 edge.orientate();
                 edges.add(edge);
             }
         }
 
-        // Najdu minimální a maximální Y souřadnici
+        // Minimální a maximální souřadnice
         int yMin = poly.getItem(0).getY();
         int yMax = poly.getItem(0).getY();
         
@@ -54,26 +54,24 @@ public class ScanLine {
             if (y > yMax) yMax = y;
         }
 
-        // 2. část - scanline algoritmus
-        // Pro každou řádku od yMin po yMax
+        // Samotný algoritmus
         for (int y = yMin; y <= yMax; y++) {
-            // Vytvoření seznamu pro průsečíky
+            // Seznam průsečíků
             List<Integer> intersections = new ArrayList<>();
 
-            // Iteruji přes všechny hrany
             for (Line edge : edges) {
-                // Zjistím, zda existuje průsečík s touto řádkou
+                // Nalezení průsečíku
                 if (y >= edge.getStart().getY() && y < edge.getEnd().getY()) {
-                    // Vypočítám X souřadnici průsečíku
+                    // Výpočet souřadnice x průsečíku
                     int x = edge.getIntersection(y);
                     intersections.add(x);
                 }
             }
 
-            // Seřadím průsečíky podle X souřadnice
-            intersections.sort(Integer::compareTo);
+            // Seřazení podle x
+            intersections.sort((a, b) -> a - b);
 
-            // Vykreslím úsečky mezi lichým a sudým průsečíkem (spárování)
+            // Spárování
             for (int i = 0; i < intersections.size() - 1; i += 2) {
                 int x1 = intersections.get(i);
                 int x2 = intersections.get(i + 1);
@@ -82,7 +80,7 @@ public class ScanLine {
             }
         }
 
-        // Obtáhnu hranici polygonu
+        // Vykreslení hranice polygonu
         polyLiner.rasterize(poly, Color.WHITE, Color.WHITE, false);
     }
 }
