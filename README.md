@@ -1,6 +1,6 @@
 # PGRF1.2025.c05
 
-[![wakatime](https://wakatime.com/badge/user/992c0ad1-7dae-4115-9198-1ba533452d32/project/ee654c72-d991-486e-a246-b3d29a6c691e.svg)](https://wakatime.com/badge/user/992c0ad1-7dae-4115-9198-1ba533452d32/project/ee654c72-d991-486e-a246-b3d29a6c691e)
+Projekt pro cvičení ÚT 14:55 - 16:30.
 
 ## Úloha 2: Vyplnění a ořezání n-úhelníkové oblasti
 
