@@ -108,11 +108,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     @Override
     public void mousePressed(MouseEvent e) {
-        if (mode.equals(Mode.FILL)) {
+        if (mode.equals(Mode.SEED_FILL)) {
             // Seed fill
             seedFill.seedFill4(e.getX(), e.getY(), Color.red);
             panel.repaint();
-        } else if (mode.equals(Mode.FILL2)) {
+        } else if (mode.equals(Mode.SCAN_LINE)) {
             // ScanLine
             this.scanLine = new ScanLine(currentPolygon, lineRasterizer, polygonRasterizer);
             scanLine.fill();
@@ -138,7 +138,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseReleased(MouseEvent e) {
-        if (mode.equals(Mode.FILL) || mode.equals(Mode.FILL2)) {
+        if (mode.equals(Mode.SEED_FILL) || mode.equals(Mode.SCAN_LINE)) {
             return;
         }
 

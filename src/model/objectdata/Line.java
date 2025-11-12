@@ -54,7 +54,7 @@ public class Line {
 
     // Zjistí zda existuje průsečík scanline s hranou
     public boolean intersectionExists(int scanlineY) {
-        return isHorizontal() && start.getY() == scanlineY;
+        return scanlineY >= start.getY() && scanlineY < end.getY();
     }
 
     // Vypočítá průsečík scanline s hranou

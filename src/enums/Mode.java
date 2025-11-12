@@ -3,7 +3,7 @@ package enums;
 public enum Mode {
     LINE,
     POLYGON,
-    FILL,
-    FILL2,
+    SEED_FILL,
+    SCAN_LINE,
     // NERUSIT
 }
