@@ -28,9 +28,8 @@ public class Controller2D implements Controller {
     // Listenery
     private CustomMouseListener mouseListener;
 
-    // Barvy
+    // Barva
     private Color firstColor = Color.RED;
-    private Color secondColor = Color.RED;
 
     public Controller2D(Panel panel, JLabel statusLabel) {
         this.statusLabel = statusLabel;
@@ -55,7 +54,7 @@ public class Controller2D implements Controller {
 
     @Override
     public void initListeners(Panel panel) {
-        mouseListener = new CustomMouseListener(panel, lineRasterizer, polygonRasterizer, firstColor, secondColor,
+        mouseListener = new CustomMouseListener(panel, lineRasterizer, polygonRasterizer, firstColor, firstColor,
                 Mode.LINE);
         panel.addMouseListener(mouseListener);
         panel.addMouseMotionListener(mouseListener);
@@ -100,19 +99,6 @@ public class Controller2D implements Controller {
                             firstColor = color;
                             if (mouseListener != null) {
                                 mouseListener.setFirstColor(firstColor);
-                            }
-                            updateStatusLabel();
-                        }
-                        break;
-                    }
-
-                    // Výběr druhé barvy pomocí V
-                    case KeyEvent.VK_V: {
-                        Color color = JColorChooser.showDialog(panel, "Vybrat barvu 2", null, false);
-                        if (color != null) {
-                            secondColor = color;
-                            if (mouseListener != null) {
-                                mouseListener.setSecondColor(secondColor);
                             }
                             updateStatusLabel();
                         }
@@ -203,10 +189,9 @@ public class Controller2D implements Controller {
     // Aktualizace status labelu
     private void updateStatusLabel() {
         String firstColorHex = colorToHex(firstColor);
-        String secondColorHex = colorToHex(secondColor);
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Barva 2: <span style='color: %s;'>%s</span> <span style='color: gray;'>(V)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span> | Uložit polygon <span style='color: %s;'>(Enter)</span> | Smazat bod <span style='color: gray;'>(Del)</span> | Zarovnání: <b style='color: %s;'>%b</b> <span style='color: gray;'>(Shift)</span></html>",
-                firstColorHex, firstColorHex, secondColorHex, secondColorHex, mouseListener.getMode().name(),
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Barva 1: <span style='color: %s;'>%s</span> <span style='color: gray;'>(C)</span> | Režim: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Edit: <b style='color: %s;'>%b</b> <span style='color: gray;'>(E)</span> | Uložit polygon <span style='color: %s;'>(Enter)</span> | Smazat bod <span style='color: gray;'>(Del)</span> | Zarovnání: <b style='color: %s;'>%b</b> <span style='color: gray;'>(Shift)</span></html>",
+                firstColorHex, firstColorHex, mouseListener.getMode().name(),
                 mouseListener.isPointEditMode() ? "#00ff00" : "#ff0000", mouseListener.isPointEditMode(),
                 mouseListener.isCurrentPolygonValid() ? "#00ff00" : "#ff0000",
                 mouseListener.isAngle() ? "#00ff00" : "#ff0000", mouseListener.isAngle()));

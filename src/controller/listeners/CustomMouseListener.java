@@ -32,7 +32,6 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     // Barvy
     private Color firstColor;
-    private Color secondColor;
 
     // Mód
     private Mode mode;
@@ -56,16 +55,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         this.polygonRasterizer = polygonRasterizer;
         this.seedFill = new SeedFill(panel.getRaster());
         this.firstColor = firstColor;
-        this.secondColor = secondColor;
         this.mode = mode;
     }
 
     public void setFirstColor(Color color) {
         this.firstColor = color;
-    }
-
-    public void setSecondColor(Color color) {
-        this.secondColor = color;
     }
 
     public Mode getMode() {
@@ -154,7 +148,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             switch (mode) {
                 case LINE:
                     // Uložení nové čáry
-                    Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), firstColor, secondColor);
+                    Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), firstColor, firstColor);
                     panel.getLines().add(line);
                     break;
 
@@ -252,8 +246,8 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         // Aktuální čára
                         Color negFirstColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
                                 255 - firstColor.getBlue());
-                        Color negSecondColor = new Color(255 - secondColor.getRed(), 255 - secondColor.getGreen(),
-                                255 - secondColor.getBlue());
+                        Color negSecondColor = new Color(255 - firstColor.getRed(), 255 - firstColor.getGreen(),
+                                255 - firstColor.getBlue());
                         Line line = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negSecondColor, negFirstColor);
                         // Vykreslení
                         lineRasterizer.rasterize(line, angle);
