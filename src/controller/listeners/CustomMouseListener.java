@@ -10,6 +10,7 @@ import enums.Mode;
 import model.objectdata.Line;
 import model.objectdata.Point2D;
 import model.objectdata.Polygon;
+import model.objectdata.Rectangle;
 import model.rasterops.LineRasterizer;
 import model.rasterops.PolygonRasterizer;
 import model.rasterops.filler.ScanLine;
@@ -158,6 +159,21 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     lastPoint.setX(e.getX());
                     lastPoint.setY(e.getY());
                     break;
+                
+                case RECTANGLE:
+                    // Uložení nového obdélníku
+                    int x1 = prevPoint.getX();
+                    int y1 = prevPoint.getY();
+                    int x2 = e.getX();
+                    int y2 = e.getY();
+                    
+                    // Normalizované souřadnice
+                    Point2D topLeft = new Point2D(Math.min(x1, x2), Math.min(y1, y2));
+                    Point2D bottomRight = new Point2D(Math.max(x1, x2), Math.max(y1, y2));
+                    
+                    Rectangle rectangle = new Rectangle(topLeft, bottomRight);
+                    panel.getPolygons().add(rectangle);
+                    break;
 
                 default:
                     break;
@@ -260,6 +276,21 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         lastPoint.setX(e.getX());
                         lastPoint.setY(e.getY());
                         polygonRasterizer.rasterize(currentPolygon, negColor, false);
+                        break;
+
+                    case RECTANGLE:
+                        // Pružný obdélník
+                        int x1 = prevPoint.getX();
+                        int y1 = prevPoint.getY();
+                        int x2 = e.getX();
+                        int y2 = e.getY();
+                        
+                        // Normalizované souřadnice
+                        Point2D topLeft = new Point2D(Math.min(x1, x2), Math.min(y1, y2));
+                        Point2D bottomRight = new Point2D(Math.max(x1, x2), Math.max(y1, y2));
+                        
+                        Rectangle rectangle = new Rectangle(topLeft, bottomRight);
+                        polygonRasterizer.rasterize(rectangle, negColor, false);
                         break;
 
                     default:
