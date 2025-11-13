@@ -35,7 +35,7 @@ public class ScanLine {
             Point2D p1 = poly.getItem(i);
             Point2D p2 = poly.getItem((i + 1) % poly.size()); // Spojení posledního s prvním
             
-            Line edge = new Line(p1.getX(), p1.getY(), p2.getX(), p2.getY(), null, null);
+            Line edge = new Line(p1.getX(), p1.getY(), p2.getX(), p2.getY(), null);
             
             // Pokud hrana není horizontální, orientovat
             if (!edge.isHorizontal()) {
@@ -75,12 +75,12 @@ public class ScanLine {
             for (int i = 0; i < intersections.size() - 1; i += 2) {
                 int x1 = intersections.get(i);
                 int x2 = intersections.get(i + 1);
-                Line line = new Line(x1, y, x2, y, Color.WHITE, Color.WHITE);
+                Line line = new Line(x1, y, x2, y, Color.WHITE);
                 liner.rasterize(line, false);
             }
         }
 
         // Vykreslení hranice polygonu
-        polyLiner.rasterize(poly, Color.WHITE, Color.WHITE, false);
+        polyLiner.rasterize(poly, Color.WHITE, false);
     }
 }

@@ -5,21 +5,18 @@ import java.awt.*;
 public class Line {
     private final Point2D start;
     private final Point2D end;
-    private final Color color1;
-    private final Color color2;
+    private final Color color;
 
-    public Line(Point2D start, Point2D end, Color color1, Color color2) {
+    public Line(Point2D start, Point2D end, Color color) {
         this.start = start;
         this.end = end;
-        this.color1 = color1;
-        this.color2 = color2;
+        this.color = color;
     }
 
-    public Line(int x1, int y1, int x2, int y2, Color color1, Color color2) {
+    public Line(int x1, int y1, int x2, int y2, Color color) {
         this.start = new Point2D(x1, y1);
         this.end = new Point2D(x2, y2);
-        this.color1 = color1;
-        this.color2 = color2;
+        this.color = color;
     }
 
     public Point2D getStart() {
@@ -30,11 +27,8 @@ public class Line {
         return end;
     }
 
-    public Color getColor1() {
-        return color1;
-    }
-    public Color getColor2() {
-        return color2;
+    public Color getColor() {
+        return color;
     }
 
     public boolean isHorizontal() {

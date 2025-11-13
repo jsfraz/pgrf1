@@ -13,7 +13,7 @@ public class PolygonRasterizer {
         this.lineRasterizer = liner;
     }
 
-    public void rasterize(Polygon polygon, Color color1, Color color2, boolean angle) {
+    public void rasterize(Polygon polygon, Color color, boolean angle) {
         for (int i = 0; i < polygon.size(); i++) {
             Point2D p1 = polygon.getItem(i);
             Point2D p2 = polygon.getItem((i + 1) % polygon.size());
@@ -23,8 +23,7 @@ public class PolygonRasterizer {
                     p1.getY(),
                     p2.getX(),
                     p2.getY(),
-                    color1,
-                    color2,
+                    color,
                     angle
             );
         }

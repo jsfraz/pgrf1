@@ -98,7 +98,7 @@ public class Controller2D implements Controller {
                         if (color != null) {
                             firstColor = color;
                             if (mouseListener != null) {
-                                mouseListener.setFirstColor(firstColor);
+                                mouseListener.setColor(firstColor);
                             }
                             updateStatusLabel();
                         }
