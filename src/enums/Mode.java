@@ -6,5 +6,6 @@ public enum Mode {
     RECTANGLE,
     SEED_FILL,
     SCAN_LINE,
+    CLIP_POLYGON,
     // NERUSIT
 }

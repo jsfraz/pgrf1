@@ -61,7 +61,7 @@ public class ScanLine {
 
             for (Line edge : edges) {
                 // Nalezení průsečíku
-                if (y >= edge.getStart().getY() && y < edge.getEnd().getY()) {
+                if (edge.intersectionExists(y)) {
                     // Výpočet souřadnice x průsečíku
                     int x = edge.getIntersection(y);
                     intersections.add(x);

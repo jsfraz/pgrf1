@@ -5,6 +5,7 @@ import java.awt.Cursor;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.util.ArrayList;
 
 import enums.Mode;
 import model.objectdata.Line;
@@ -13,6 +14,7 @@ import model.objectdata.Polygon;
 import model.objectdata.Rectangle;
 import model.rasterops.LineRasterizer;
 import model.rasterops.PolygonRasterizer;
+import model.rasterops.PolygonClipper;
 import model.rasterops.filler.ScanLine;
 import model.rasterops.filler.SeedFill;
 import view.Panel;
@@ -24,6 +26,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     // Rasterizery
     private LineRasterizer lineRasterizer;
     private PolygonRasterizer polygonRasterizer;
+    private PolygonClipper polygonClipper;
     private SeedFill seedFill;
     private ScanLine scanLine;
 
@@ -54,11 +57,15 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     // Úhlování (zarovnaná úsečka)
     private boolean angle = false;
 
+    // Ořezávání polygonů
+    private Point2D clippingStart = null;
+
     public CustomMouseListener(Panel panel, LineRasterizer lineRasterizer, PolygonRasterizer polygonRasterizer,
-            Color firstColor, Color secondColor, Mode mode) {
+            PolygonClipper polygonClipper, Color firstColor, Color secondColor, Mode mode) {
         this.panel = panel;
         this.lineRasterizer = lineRasterizer;
         this.polygonRasterizer = polygonRasterizer;
+        this.polygonClipper = polygonClipper;
         this.seedFill = new SeedFill(panel.getRaster());
         this.color = firstColor;
         this.mode = mode;
@@ -117,6 +124,10 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             this.scanLine = new ScanLine(currentPolygon, lineRasterizer, polygonRasterizer);
             scanLine.fill();
             panel.repaint();
+        } else if (mode.equals(Mode.CLIP_POLYGON)) {
+            // Ořezávací okno
+            mouseActive = true;
+            clippingStart = new Point2D(e.getX(), e.getY());
         } else if (mode.equals(Mode.RECTANGLE) && waitingForHeight) {
             // Výška obdélníku
             Point2D heightPoint = new Point2D(e.getX(), e.getY());
@@ -163,6 +174,37 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
         
         if (mode.equals(Mode.RECTANGLE) && waitingForHeight) {
             return; // Nevykreslovat uložené
+        }
+
+        if (mode.equals(Mode.CLIP_POLYGON) && clippingStart != null) {
+            // Dokončení okna a ořezání
+            Point2D clippingEnd = new Point2D(e.getX(), e.getY());
+            
+            // Ořezávací obdélník
+            int xMin = Math.min(clippingStart.getX(), clippingEnd.getX());
+            int yMin = Math.min(clippingStart.getY(), clippingEnd.getY());
+            int xMax = Math.max(clippingStart.getX(), clippingEnd.getX());
+            int yMax = Math.max(clippingStart.getY(), clippingEnd.getY());
+            
+            // Ořezání polygonů
+            ArrayList<Polygon> clippedPolygons = new ArrayList<>();
+            for (Polygon poly : panel.getPolygons()) {
+                Polygon clipped = polygonClipper.clip(poly, xMin, yMin, xMax, yMax);
+                if (clipped != null && clipped.size() >= 3) {
+                    clippedPolygons.add(clipped);
+                }
+            }
+            
+            // Nahrazení původních polygonů ořezanými
+            panel.getPolygons().clear();
+            panel.getPolygons().addAll(clippedPolygons);
+            
+            clippingStart = null;
+            mouseActive = false;
+            panel.clear();
+            rasterizeSavedObjectData();
+            panel.repaint();
+            return;
         }
 
         mouseActive = false;
@@ -218,6 +260,28 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     public void mouseDragged(MouseEvent e) {
         if (mouseActive) {
             panel.clear();
+
+            // Ořezávání - náhled ořezávacího okna
+            if (mode.equals(Mode.CLIP_POLYGON) && clippingStart != null) {
+                rasterizeSavedObjectData();
+                
+                // Vykreslení náhledu ořezávacího okna
+                Point2D clippingEnd = new Point2D(e.getX(), e.getY());
+                Color negColor = new Color(255 - color.getRed(), 255 - color.getGreen(), 255 - color.getBlue());
+                
+                Line line1 = new Line(clippingStart, new Point2D(clippingEnd.getX(), clippingStart.getY()), negColor);
+                Line line2 = new Line(new Point2D(clippingEnd.getX(), clippingStart.getY()), clippingEnd, negColor);
+                Line line3 = new Line(clippingEnd, new Point2D(clippingStart.getX(), clippingEnd.getY()), negColor);
+                Line line4 = new Line(new Point2D(clippingStart.getX(), clippingEnd.getY()), clippingStart, negColor);
+                
+                lineRasterizer.rasterize(line1, false);
+                lineRasterizer.rasterize(line2, false);
+                lineRasterizer.rasterize(line3, false);
+                lineRasterizer.rasterize(line4, false);
+                
+                panel.repaint();
+                return;
+            }
 
             // Editace bodu
             Point2D currentPoint = new Point2D(e.getX(), e.getY());

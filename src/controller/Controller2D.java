@@ -17,6 +17,7 @@ import controller.listeners.CustomMouseListener;
 import enums.Mode;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.PolygonRasterizer;
+import model.rasterops.PolygonClipper;
 
 public class Controller2D implements Controller {
 
@@ -25,6 +26,7 @@ public class Controller2D implements Controller {
     // Rasterizery
     private LineRasterizer lineRasterizer;
     private PolygonRasterizer polygonRasterizer;
+    private PolygonClipper polygonClipper;
     // Listenery
     private CustomMouseListener mouseListener;
 
@@ -35,6 +37,7 @@ public class Controller2D implements Controller {
         this.statusLabel = statusLabel;
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         polygonRasterizer = new PolygonRasterizer(lineRasterizer);
+        polygonClipper = new PolygonClipper();
 
         // Inicializace pozadí
         panel.clear();
@@ -54,7 +57,7 @@ public class Controller2D implements Controller {
 
     @Override
     public void initListeners(Panel panel) {
-        mouseListener = new CustomMouseListener(panel, lineRasterizer, polygonRasterizer, firstColor, firstColor,
+        mouseListener = new CustomMouseListener(panel, lineRasterizer, polygonRasterizer, polygonClipper, firstColor, firstColor,
                 Mode.LINE);
         panel.addMouseListener(mouseListener);
         panel.addMouseMotionListener(mouseListener);
@@ -77,6 +80,11 @@ public class Controller2D implements Controller {
                         }
                         if (mouseListener.getMode() == Mode.POLYGON) {
                             mouseListener.setAngle(false);
+                        }
+                        if (mouseListener.getMode() == Mode.CLIP_POLYGON) {
+                            mouseListener.setAngle(false);
+                            mouseListener.setPointEditMode(false);
+                            panel.setCursor(new Cursor(Cursor.CROSSHAIR_CURSOR));
                         }
                         updateStatusLabel();
                         break;
