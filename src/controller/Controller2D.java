@@ -69,15 +69,18 @@ public class Controller2D implements Controller {
                 switch (e.getKeyCode()) {
                     // Cyklení režimů pomocí X
                     case KeyEvent.VK_X:
+                        // Uložení aktuálně tvořeného polygonu před změnou módu
+                        if (mouseListener.getMode() == Mode.POLYGON) {
+                            mouseListener.savePolygon();
+                        }
+                        
                         Mode[] modes = Mode.values();
                         int currentIndex = mouseListener.getMode()
                                 .ordinal();
                         int nextIndex = (currentIndex + 1) % modes.length;
                         mouseListener
                                 .setMode(modes[nextIndex]);
-                        if (mouseListener.getMode() == Mode.LINE) {
-                            mouseListener.savePolygon();
-                        }
+                        
                         if (mouseListener.getMode() == Mode.POLYGON) {
                             mouseListener.setAngle(false);
                         }

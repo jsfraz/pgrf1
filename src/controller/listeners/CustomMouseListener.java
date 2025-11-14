@@ -120,9 +120,14 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             seedFill.seedFill4(e.getX(), e.getY(), Color.red);
             panel.repaint();
         } else if (mode.equals(Mode.SCAN_LINE)) {
-            // ScanLine
-            this.scanLine = new ScanLine(currentPolygon, lineRasterizer, polygonRasterizer);
-            scanLine.fill();
+            // ScanLine všech uložených polygonů
+            panel.clear();
+            rasterizeSavedObjectData();
+            
+            for (Polygon polygon : panel.getPolygons()) {
+                this.scanLine = new ScanLine(polygon, lineRasterizer, polygonRasterizer);
+                scanLine.fill();
+            }
             panel.repaint();
         } else if (mode.equals(Mode.CLIP_POLYGON)) {
             // Ořezávací okno
