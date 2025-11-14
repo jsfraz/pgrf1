@@ -46,6 +46,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     private int currentPolygonSize = 0;
     private Point2D pointToDelete = null;
 
+    // Obdélník se základnou
+    private Point2D rectangleBaseStart = null;
+    private Point2D rectangleBaseEnd = null;
+    private boolean waitingForHeight = false;
+
     // Úhlování (zarovnaná úsečka)
     private boolean angle = false;
 
@@ -112,6 +117,20 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             this.scanLine = new ScanLine(currentPolygon, lineRasterizer, polygonRasterizer);
             scanLine.fill();
             panel.repaint();
+        } else if (mode.equals(Mode.RECTANGLE) && waitingForHeight) {
+            // Výška obdélníku
+            Point2D heightPoint = new Point2D(e.getX(), e.getY());
+            Rectangle rectangle = new Rectangle(rectangleBaseStart, rectangleBaseEnd, heightPoint);
+            panel.getPolygons().add(rectangle);
+            
+            // Reset stavu
+            rectangleBaseStart = null;
+            rectangleBaseEnd = null;
+            waitingForHeight = false;
+            
+            panel.clear();
+            rasterizeSavedObjectData();
+            panel.repaint();
         } else {
             mouseActive = true;
             // Nastavení počátečního bodu
@@ -128,6 +147,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     currentPolygonSize++;
                 }
             }
+            
+            if (!pointEditMode && mode == Mode.RECTANGLE) {
+                // Začátek základny obdélníku
+                rectangleBaseStart = prevPoint;
+            }
         }
     }
 
@@ -135,6 +159,10 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     public void mouseReleased(MouseEvent e) {
         if (mode.equals(Mode.SEED_FILL) || mode.equals(Mode.SCAN_LINE)) {
             return;
+        }
+        
+        if (mode.equals(Mode.RECTANGLE) && waitingForHeight) {
+            return; // Nevykreslovat uložené
         }
 
         mouseActive = false;
@@ -159,21 +187,16 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                     lastPoint.setX(e.getX());
                     lastPoint.setY(e.getY());
                     break;
-                
+                    
                 case RECTANGLE:
-                    // Uložení nového obdélníku
-                    int x1 = prevPoint.getX();
-                    int y1 = prevPoint.getY();
-                    int x2 = e.getX();
-                    int y2 = e.getY();
-                    
-                    // Normalizované souřadnice
-                    Point2D topLeft = new Point2D(Math.min(x1, x2), Math.min(y1, y2));
-                    Point2D bottomRight = new Point2D(Math.max(x1, x2), Math.max(y1, y2));
-                    
-                    Rectangle rectangle = new Rectangle(topLeft, bottomRight);
-                    panel.getPolygons().add(rectangle);
-                    break;
+                    // Koncový bod základny
+                    rectangleBaseEnd = new Point2D(e.getX(), e.getY());
+                    waitingForHeight = true;
+                    // Základna
+                    Line baseLine = new Line(rectangleBaseStart, rectangleBaseEnd, color);
+                    lineRasterizer.rasterize(baseLine, angle);
+                    panel.repaint();
+                    return; // Nevykreslovat uložené
 
                 default:
                     break;
@@ -277,20 +300,11 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
                         lastPoint.setY(e.getY());
                         polygonRasterizer.rasterize(currentPolygon, negColor, false);
                         break;
-
+                        
                     case RECTANGLE:
-                        // Pružný obdélník
-                        int x1 = prevPoint.getX();
-                        int y1 = prevPoint.getY();
-                        int x2 = e.getX();
-                        int y2 = e.getY();
-                        
-                        // Normalizované souřadnice
-                        Point2D topLeft = new Point2D(Math.min(x1, x2), Math.min(y1, y2));
-                        Point2D bottomRight = new Point2D(Math.max(x1, x2), Math.max(y1, y2));
-                        
-                        Rectangle rectangle = new Rectangle(topLeft, bottomRight);
-                        polygonRasterizer.rasterize(rectangle, negColor, false);
+                        // Pružná základna
+                        Line baseLine = new Line(prevPoint, new Point2D(e.getX(), e.getY()), negColor);
+                        lineRasterizer.rasterize(baseLine, angle);
                         break;
 
                     default:
@@ -344,6 +358,25 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseMoved(MouseEvent e) {
+        // Náhled obdélníku při určování výšky
+        if (mode.equals(Mode.RECTANGLE) && waitingForHeight) {
+            panel.clear();
+            rasterizeSavedObjectData();
+            
+            // Vykreslení základny
+            Line baseLine = new Line(rectangleBaseStart, rectangleBaseEnd, color);
+            lineRasterizer.rasterize(baseLine, angle);
+            
+            // Náhled obdélníku
+            Point2D heightPoint = new Point2D(e.getX(), e.getY());
+            Rectangle previewRect = new Rectangle(rectangleBaseStart, rectangleBaseEnd, heightPoint);
+            Color negColor = new Color(255 - color.getRed(), 255 - color.getGreen(), 255 - color.getBlue());
+            polygonRasterizer.rasterize(previewRect, negColor, false);
+            
+            panel.repaint();
+            return;
+        }
+        
         if (pointEditMode) {
             // Kurzor editace bodu
             Point2D currentPoint = new Point2D(e.getX(), e.getY());
