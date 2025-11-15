@@ -22,7 +22,7 @@ public class ScanLine {
         this.polyLiner = polyLiner;
     }
 
-    public void fill() {
+    public void fill(Color color) {
         if (poly == null || poly.size() < 3) {
             return;
         }
@@ -68,19 +68,36 @@ public class ScanLine {
                 }
             }
 
-            // Seřazení podle x
-            intersections.sort((a, b) -> a - b);
+            // Seřazení podle x pomocí bubble sort
+            bubbleSort(intersections);
 
             // Spárování
             for (int i = 0; i < intersections.size() - 1; i += 2) {
                 int x1 = intersections.get(i);
                 int x2 = intersections.get(i + 1);
-                Line line = new Line(x1, y, x2, y, Color.WHITE);
+                Line line = new Line(x1, y, x2, y, color);
                 liner.rasterize(line, false);
             }
         }
 
         // Vykreslení hranice polygonu
-        polyLiner.rasterize(poly, Color.WHITE, false);
+        polyLiner.rasterize(poly, color, false);
+    }
+
+    // Bubble sort algoritmus pro řazení průsečíků podle x-ové souřadnice
+    // Výhody: Jednoduchá implementace, stabilní řazení, funguje in-place (nealokuje další paměť)
+    // Nevýhody: Časová složitost O(n²) - pomalý pro velké seznamy, méně efektivní než pokročilejší algoritmy
+    private void bubbleSort(List<Integer> list) {
+        int n = list.size();
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (list.get(j) > list.get(j + 1)) {
+                    // Prohození prvků
+                    int temp = list.get(j);
+                    list.set(j, list.get(j + 1));
+                    list.set(j + 1, temp);
+                }
+            }
+        }
     }
 }

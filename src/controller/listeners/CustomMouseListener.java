@@ -126,7 +126,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
             
             for (Polygon polygon : panel.getPolygons()) {
                 this.scanLine = new ScanLine(polygon, lineRasterizer, polygonRasterizer);
-                scanLine.fill();
+                scanLine.fill(color);
             }
             panel.repaint();
         } else if (mode.equals(Mode.CLIP_POLYGON)) {
