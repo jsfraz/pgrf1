@@ -117,7 +117,7 @@ public class CustomMouseListener implements MouseListener, MouseMotionListener {
     public void mousePressed(MouseEvent e) {
         if (mode.equals(Mode.SEED_FILL)) {
             // Seed fill
-            seedFill.seedFill4(e.getX(), e.getY(), Color.red);
+            seedFill.seedFill4(e.getX(), e.getY(), color);
             panel.repaint();
         } else if (mode.equals(Mode.SCAN_LINE)) {
             // ScanLine všech uložených polygonů
