@@ -13,7 +13,7 @@ public class Window extends JFrame {
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
-        setTitle("PGRF1 2025: Task 1 by Josef Ráž");
+        setTitle("PGRF1 2025: Task 3 by Josef Ráž");
 
         // Control label na spodu okna
         statusLabel = new JLabel("Hello, World!");

@@ -2,61 +2,74 @@
 
 Projekt pro cvičení ÚT 14:55 - 16:30.
 
-## Úloha 2: Vyplnění a ořezání n-úhelníkové oblasti
+## Úloha 3: Transformace a zobrazení drátového modelu 3D tělesa
 
-Navažte na předchozí úlohu implementující zadávání a vykreslování vyplněného polygonu (n-úhelníku).
+Vytvořte program pro transformaci a zobrazení drátového modelu jednoduché grafické prostorové scény. Scéna MUSÍ být složená alespoň ze **TŘÍ** těles z každé skupiny, mimo cvičení (a nesmí být duplicitní).
 
-1. Implementujte algoritmus **semínkového vyplnění** rastrově zadané oblasti.
-   - Myší zadanou hranici oblasti vykreslete na rastrovou plochu plátna barvou odlišnou od barvy vyplnění.
-   - ***Stisknutím tlačítka myši*** Kliknutím vyberte počáteční pixel záplavového algoritmu a plochu vybarvěte.
-   - Uvažujte **dvě možnosti** hraniční podmínky vyplňování. Jednak **omezení barvou pozadí** a jednak **barvou hranice**. Viz prezentace *Kurz PGRF1 Oliva -> Oznámení -> Cvičení Šteflovič -> Prezentace c05*.
+### POVINNÉ
 
-2. Implementujte funkci pro **kreslení obdelníka** zadaného *základnou* a třetím bodem jehož vzdálenost od základny určuje jeho *výšku*.
-   - Zadání základny obdelníka: stisk plus tažení myši.
-   - Následně zadání výšky obdelníka: výběr bodu kliknutím v prostoru.
-   - Pro uložení vytvořte speciální třídu dědící z třídy *Polygon*.
+#### 1. TĚLESA
 
-3. Implementujte algoritmus **ořezání** libovolného uzavřeného n-úhelníku konvexním polygonem.
-   - Ořezávací polygon může být fixně zadán a MUSÍ mít alespoň **pět vrcholů**. Oba útvary, ořezávaný i ořezávací, jsou zadány polygonem tvořících jejich obvod (geometricky zadaná hranice).
-   - Ořezávací polygon uvažujte pouze jako konvexní, případně s kladnou i zápornou orientací vrcholů.
+Scéna se musí skládat z alespoň **TŘÍ** těles z každé skupiny. Kromě objektů vytvořených na cvičení *(krychle, šipka nebo trojuhelník se nepočítají)*. Duplicitní tělesa se do hodnocení nepočítají.
+- Všechny skupiny těles jsou k dispozici v souboru [3D Tělesa - Seznam.pdf](docs/3D%20Tělesa%20-%20Seznam.pdf)
+- Pro jednotlivé objekty scény implementujte modelovací transformace:
+    - **posunutí**,
+    - **otočení**,
+    - **změnu měřítka**,
+- Objekt, který chci transformovat, by měl být vhodně označen - **aktivní selekce objektu**. Při kliknutí na objekt řešte změnu barvy drátového modelu, např. *žlutá*.
+- Soustřeďte se na správné **ořezávání** jednotlivých hran zobrazovacím objemem, stačí tzv. přísné ořezání, tj. zahazování hran, které částečně leží mimo zobrazovací objem.
 
-4. Implementujte Scan-line algoritmus vyplnění geometricky zadané plochy n-úhelníku, který je výsledkem ořezání v předchozím kroku.
+#### 2. KAMERA
 
-5. Implementujte funkci na klávesu ```C``` pro mazání plátna a všech datových struktur.
+- Implementujte pohledovou transformaci, tzv. **kameru**. (třída [Camera](src/transforms/Camera.java) v *transforms*)
+- Implementujte **perspektivní** i **pravoúhlou** projekci, tzv. transformaci zobrazovacího modelu.
+- Implementujte interaktivní ovládání _myší_ (rozhlížení) a _klávesnicí_:
+    - ```WSAD``` – dopředu, dozadu, vlevo, vpravo,
+    - ```QE``` - natočení doleva/doprava,
+    - ```SHIFT``` - nahoru,
+    - ```CTRL``` - dolů.
 
-6. Nutno mít vytvořený GITový repozitář s výsledným kódem.
+#### 3. ZOBRAZENÍ OSY *X, Y, Z*
 
-***K implementaci použijte rozhraní a třídy definované na cvičeních. Třídy případně upravte nebo doplňte o potřebné metody.***
+Pro kontrolu projekce a ostatních transformací je vhodné **zobrazovat osy souřadnicového systému scény** jako objekt scény (tři barevné úsečky), transformovaný zvolenou projekční a pohledovou maticí, nikoli modelovací transformací.
+- Osa X - Červená
+- Osa Y - Zelená
+- Osa Z - Modrá
 
-Návrhy pro tuto úlohy naleznete v modulu *task2* (viz *Kurz PGRF1 Oliva -> Obsah -> Ukázky a návody*). Nebo v hlavní větvi tohoto repozitáře. Tyto ukázky aplikačního řešení nejsou dogma, můžete je modifikovat nebo navrhnout vlastní.
+#### 4. KUBIKY
 
-### Bonusy
+Doplňte program pro vykreslení hladkých křivek (**Fergusonova**, **Bézierova** a **Coonsova** kubika) pomocí zadaných čtyř pevných řídících bodů.
+- Použijte definice kubik pomocí matic!
+- Koncové body umístěte ve význačných bodech zvoleného tělesa, například v protilehlých vrcholech krychle.
+- Ostatní body umístěte tak, aby bylo vidět zakřivení křivky v prostoru.
+- V případě ***parametrických*** křivek jde o implementaci specifických útvarů. Např. *Vivianiho křivka*, *Kuželová spirála*, *Butterfly curve* apod.
+
+### BONUSY
 #### Bonus 1
-Doplňte možnost editace již zadaného n-úhelníku, změna pozice vrcholu, případně smazání stávajícího či přidání nového vrcholu.
+Vytvořte **animaci** v čase pro některá tělesa. Může se jednat o pohyb nebo u parametrických těles o změnu tvaru plochy.
 
 #### Bonus 2
-Při vyplňovaní **rastrově** i **vektorově** zadané hranice implementujte také variantu vyplnění útvaru pravidelně se opakujícím vzorem zadaným předpisem v rozhraní **PatternFill**.
+Doplňte program o zobrazení zadané parametrické plochy definované v kartézských, sférických nebo cylindrických souřadnicích. Lze využít i bikubické plochy v [*transforms*](https://gitlab.com/honza.vanek/transforms).
+Může se jednat např. o *torus*, *helikoid*, *válcová plachta* apod.
 
-#### Bonus 3
-Implementace Seed Fill algoritmu pomocí **fronty** či **zásobníku**.
-
-#### Bonus 4
-Pravidelný a vhodně okomentovaný commit do GITového repozitáře.
-
+---
 ### Hodnocení
 
 Při hodnocení je kladen důraz na **funkčnost** programu pro libovolně zadané koncové body, na **přesnost** vykreslení a na kvalitu návrhu a čitelnost kódu. Kód vhodně rozdělte do rozhraní a tříd. **Kód očistěte** od ladicích či pokusných nefunkčních částí.
 
+---
 ### Termín odevzdání
-Do pátku **14.11.2025, 23:59**.
+Do pátku **12.12.2025, 23:59**.
+
 Odevzdávejte prostřednictvím BB (Olivy), před odevzdáním si znovu přečtěte pravidla odevzdávání semestrálních projektů a průběžných úloh (Viz níže).
 Odevzdání úlohy si prosím nenechávejte na poslední chvíli!
 
+---
 ### Pravidla odevzdání úloh
 
 Projekty odevzdávejte prostřednictvím Blackboard (BB - Oliva):
 
-    Kurz PGRF1 -> Úkoly -> Úloha 2 (klikněte na název úkolu)
+    Kurz PGRF1 -> Úkoly -> Úloha 3 (klikněte na název úkolu)
 
 - Veškeré soubory související s prací odevzdávejte zabalené v archivu ve formátu **zip** (případně rar, 7z, …).
     - Soubor pojmenujte ve tvaru **cviceni_prijmeni_jmeno.zip** bez ***diakritiky*** (např. c03_novak_vaclav.zip případně kf_novak_vaclav.zip).
@@ -77,7 +90,7 @@ c0X_novak_vaclav.zip
     │   └─   PROGRAMU
     │
     └── doc
-        └─   PozadavkyPGRF1_Task2_2025.docx
+        └─   PozadavkyPGRF1_Task3_2025.docx
 ```
 
 - Jeden hlavní adresář pojmenovaný stejně jako soubor archivu (např. c03_novak_vaclav případně kf_novak_vaclav)

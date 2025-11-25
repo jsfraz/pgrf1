@@ -6,6 +6,13 @@
             "name": "Launch Java Program",
             "request": "launch",
             "mainClass": "App"
+        },
+        {
+            "type": "java",
+            "name": "TransformsExamples",
+            "request": "launch",
+            "mainClass": "TransformsExamples",
+            "projectName": "pgrf1_8a27456e"
         }
     ]
 }
