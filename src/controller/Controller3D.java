@@ -6,6 +6,7 @@ import model.objectdata.mesh.Triangle;
 import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.renderer.Renderer3D;
+import transforms.*;
 import view.Panel;
 
 import java.awt.event.KeyAdapter;
@@ -14,29 +15,32 @@ import java.awt.event.KeyEvent;
 public class Controller3D implements Controller {
 
     private final Panel panel;
+    private Renderer3D renderer3D;
+    private LineRasterizer lineRasterizer;
 
     private Mesh triangle;
     private Mesh arrow;
 
-    private LineRasterizer liner;
-    private Renderer3D renderer3D;
+    private double uhel = 90.d;
+    private double posun = 0.1;
 
-
+    Mat4 maticePosunu, maticeRotace;
+    
     public Controller3D(Panel panel) {
         this.panel = panel;
 
         initObjects();
+        initListeners(panel);
         renderScene();
     }
 
     @Override
     public void initObjects() {
-        liner = new LineRasterizerTrivial(panel.getRaster());
-        renderer3D = new Renderer3D(liner, panel);
+        lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
+        renderer3D = new Renderer3D(lineRasterizer, panel);
 
         triangle = new Triangle();
         arrow = new Arrow();
-
     }
 
     @Override
@@ -47,9 +51,20 @@ public class Controller3D implements Controller {
             public void keyPressed(KeyEvent e) {
                 // na klávesu C vymazat plátno
                 if (e.getKeyCode() == KeyEvent.VK_C) {
-                    //TODO
+                    // zatim reset vsech transformaci
+                    arrow.setModelMat(new Mat4Identity());
                 }
+                if(e.getKeyCode() == KeyEvent.VK_R) {
+                    maticeRotace = new Mat4RotZ(Math.toRadians(uhel));
+                    arrow.setModelMat(arrow.getModelMat().mul(maticeRotace));
+                }
+                if(e.getKeyCode() == KeyEvent.VK_T) {
+                   maticePosunu = new Mat4Transl(posun, 0, 0);
+                   arrow.setModelMat(arrow.getModelMat().mul(maticePosunu));
+                }
+                renderScene();
             }
+
         });
 
     }
@@ -71,4 +86,3 @@ public class Controller3D implements Controller {
     }
 
 }
-
