@@ -28,8 +28,7 @@ public class Renderer3D {
     public void render(Mesh mesh) {
 
         // DODRZET MVP PORADI!!!
-        // Mat4 mvp = new Mat4(mesh.getModelMat()).mul(view).mul(proj);
-        Mat4 mvp = new Mat4(mesh.getModelMat()); // zatim, aby nevyhodilo error
+        Mat4 mvp = new Mat4(mesh.getModelMat()).mul(view).mul(proj);
 
         for (int i = 0; i < mesh.getIB().size(); i += 2) {
             int index1 = mesh.getIB().get(i);
@@ -59,37 +58,65 @@ public class Renderer3D {
 
                 // 4. krok pipeline: ořezání
                 // Prezentace F -> Slide 88
-                // if (isInView(a, b)) {
+                if (isInView(a, b)) {
 
                     // 5. krok pipeline: dehomogenizace
                     // prezentace F -> Slide 94
+                    Vec3D aDehomog = a.dehomog().orElse(new Vec3D(0, 0, 0));
+                    Vec3D bDehomog = b.dehomog().orElse(new Vec3D(0, 0, 0));
 
-                        Vec3D aToWindow = transformToWindow(new Vec3D(a));
-                        Vec3D bToWindow = transformToWindow(new Vec3D(b));
+                    // 6. krok pipeline: transformace do souřadnic okna
+                    Vec3D aToWindow = transformToWindow(aDehomog);
+                    Vec3D bToWindow = transformToWindow(bDehomog);
 
-                        Line line = new Line(
-                                (int) Math.round(aToWindow.getX()),
-                                (int) Math.round(aToWindow.getY()),
-                                (int) Math.round(bToWindow.getX()),
-                                (int) Math.round(bToWindow.getY())
-                        );
-                        // liner.setColor(Color.WHITE);
-                        liner.rasterize(line);
+                    Line line = new Line(
+                            (int) Math.round(aToWindow.getX()),
+                            (int) Math.round(aToWindow.getY()),
+                            (int) Math.round(bToWindow.getX()),
+                            (int) Math.round(bToWindow.getY())
+                    );
+                    // liner.setColor(Color.WHITE);
+                    liner.rasterize(line);
 
-                // }
+                }
             }
 
         }
     }
 
     private Vec3D transformToWindow(Vec3D p) {
-        // TODO PREZENTACE f - SLIDE 105
-        return new Vec3D();
+        // Transformace z NDC do souřadnic okna (prezentace F - slide 105)
+        
+        // 1. Změna orientace y osy (zrcadlení podle osy x)
+        Vec3D result = p.mul(new Vec3D(1, -1, 1));
+        
+        // 2. Posun z rozsahu [-1,1] do [0,2]
+        result = result.add(new Vec3D(1, 1, 0));
+        
+        // 3. Škálování na rozměry okna
+        int w = panel.getWidth();
+        int h = panel.getHeight();
+        result = result.mul(new Vec3D((w - 1) / 2.0, (h - 1) / 2.0, 1));
+        
+        return result;
     }
 
     private boolean isInView(Point3D a, Point3D b) {
-        // TODO Prezentace F -> Slide 88
-        return true;
+        // Kontrola, zda jsou body viditelné v clip space (Prezentace F -> Slide 88)
+        // Body musí být uvnitř viewing frustum: -w <= x,y,z <= w
+        
+        // Zjednodušená kontrola - alespoň jeden bod musí být viditelný
+        boolean aVisible = (a.getX() >= -a.getW() && a.getX() <= a.getW() &&
+                           a.getY() >= -a.getW() && a.getY() <= a.getW() &&
+                           a.getZ() >= 0 && a.getZ() <= a.getW());
+        
+        boolean bVisible = (b.getX() >= -b.getW() && b.getX() <= b.getW() &&
+                           b.getY() >= -b.getW() && b.getY() <= b.getW() &&
+                           b.getZ() >= 0 && b.getZ() <= b.getW());
+        
+        // Pokud je alespoň jeden bod viditelný, vykreslíme linii
+        // (ideálně by se měla provést přesnější clipování)
+        return aVisible || bVisible;
     }
 
     private void test(Point3D a, Point3D b) {

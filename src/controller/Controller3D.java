@@ -28,7 +28,7 @@ public class Controller3D implements Controller {
 
     private Mat4 proj; // projekce
     private Camera camera; // pozorovatel
-    
+
     public Controller3D(Panel panel) {
         this.panel = panel;
 
@@ -39,17 +39,28 @@ public class Controller3D implements Controller {
 
     @Override
     public void initObjects() {
-        // TODO vhodne doplnit parametry podle: prezentace F -> Slide 50
-        // camera = new Camera();
-        // TODO vhodne doplnit parametry podle: Prezentace F -> Slide 58
-        // proj = new Mat4PerspRH();
+        // Inicializace kamery
+        camera = new Camera();
+        // Nastavení pozice kamery, azimut 225°, zenit -22.5°, režim třetí osoby, vzdálenost 2
+        camera = camera.withPosition(new Vec3D(0, 0, -3))
+                .withAzimuth(Math.PI * 1.25)
+                .withZenith(Math.PI * -0.125)
+                .withFirstPerson(false)
+                .withRadius(2);
 
+        // Vytvoření projekční matice (perspektivní projekce) s poměrem stran 3:2, near plane 0.1, far plane 20
+        proj = new Mat4PerspRH(3, 2, 0.1, 20);
+
+        // Inicializace rasterizeru a rendereru
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         renderer3D = new Renderer3D(lineRasterizer, panel);
 
-        // renderer3D.setView(camera.getViewMatrix());
-        // renderer3D.setProj(proj);
+        // Nastavení view matice (pohled kamery)
+        renderer3D.setView(camera.getViewMatrix());
+        // Nastavení projekční matice
+        renderer3D.setProj(proj);
 
+        // Vytvoření 3D objektů
         triangle = new Triangle();
         arrow = new Arrow();
     }
@@ -65,13 +76,13 @@ public class Controller3D implements Controller {
                     // zatim reset vsech transformaci
                     arrow.setModelMat(new Mat4Identity());
                 }
-                if(e.getKeyCode() == KeyEvent.VK_R) {
+                if (e.getKeyCode() == KeyEvent.VK_R) {
                     maticeRotace = new Mat4RotZ(Math.toRadians(uhel));
                     arrow.setModelMat(arrow.getModelMat().mul(maticeRotace));
                 }
-                if(e.getKeyCode() == KeyEvent.VK_T) {
-                   maticePosunu = new Mat4Transl(posun, 0, 0);
-                   arrow.setModelMat(arrow.getModelMat().mul(maticePosunu));
+                if (e.getKeyCode() == KeyEvent.VK_T) {
+                    maticePosunu = new Mat4Transl(posun, 0, 0);
+                    arrow.setModelMat(arrow.getModelMat().mul(maticePosunu));
                 }
                 renderScene();
             }
@@ -88,7 +99,6 @@ public class Controller3D implements Controller {
 
         panel.repaint();
     }
-
 
     private void hardClear() {
         panel.clear();
