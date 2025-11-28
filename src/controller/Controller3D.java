@@ -11,6 +11,8 @@ import view.Panel;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class Controller3D implements Controller {
 
@@ -28,6 +30,19 @@ public class Controller3D implements Controller {
 
     private Mat4 proj; // projekce
     private Camera camera; // pozorovatel
+
+    // Pohyb kamery
+    private boolean wPressed = false;
+    private boolean aPressed = false;
+    private boolean sPressed = false;
+    private boolean dPressed = false;
+    
+    // Rozhlížení myší
+    private int lastMouseX, lastMouseY;
+    private boolean mouseDragging = false;
+    
+    private static final double MOVE_SPEED = 0.1;
+    private static final double MOUSE_SENSITIVITY = 0.003;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -84,11 +99,99 @@ public class Controller3D implements Controller {
                     maticePosunu = new Mat4Transl(posun, 0, 0);
                     arrow.setModelMat(arrow.getModelMat().mul(maticePosunu));
                 }
+                
+                // WASD pohyb kamery
+                if (e.getKeyCode() == KeyEvent.VK_W) {
+                    wPressed = true;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_A) {
+                    aPressed = true;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_S) {
+                    sPressed = true;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_D) {
+                    dPressed = true;
+                }
+                
+                updateCamera();
                 renderScene();
+            }
+            
+            @Override
+            public void keyReleased(KeyEvent e) {
+                // Zastavení pohybu při puštění klávesy
+                if (e.getKeyCode() == KeyEvent.VK_W) {
+                    wPressed = false;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_A) {
+                    aPressed = false;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_S) {
+                    sPressed = false;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_D) {
+                    dPressed = false;
+                }
             }
 
         });
+        
+        // Listener pro rozhlížení myší
+        panel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(java.awt.event.MouseEvent e) {
+                if (mouseDragging) {
+                    int dx = e.getX() - lastMouseX;
+                    int dy = e.getY() - lastMouseY;
+                    
+                    // Změna azimuth a zenith podle pohybu myši
+                    camera = camera.addAzimuth(dx * MOUSE_SENSITIVITY);
+                    camera = camera.addZenith(-dy * MOUSE_SENSITIVITY);
+                    
+                    // Aktualizace view matice
+                    renderer3D.setView(camera.getViewMatrix());
+                    
+                    renderScene();
+                }
+                
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+            }
+        });
+        
+        panel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                mouseDragging = true;
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+            }
+            
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent e) {
+                mouseDragging = false;
+            }
+        });
 
+    }
+    
+    private void updateCamera() {
+        if (wPressed) {
+            camera = camera.forward(MOVE_SPEED);
+        }
+        if (sPressed) {
+            camera = camera.backward(MOVE_SPEED);
+        }
+        if (aPressed) {
+            camera = camera.left(MOVE_SPEED);
+        }
+        if (dPressed) {
+            camera = camera.right(MOVE_SPEED);
+        }
+        
+        // Aktualizace view matice
+        renderer3D.setView(camera.getViewMatrix());
     }
 
     private void renderScene() {
