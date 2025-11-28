@@ -5,16 +5,20 @@ import model.objectdata.mesh.Arrow;
 import model.objectdata.mesh.Mesh;
 import model.objectdata.mesh.Triangle;
 import model.rasterops.LineRasterizer;
+import transforms.Mat4;
 import transforms.Point3D;
 import transforms.Vec3D;
 import view.Panel;
 
 import java.awt.*;
 
+
 public class Renderer3D {
 
     private LineRasterizer liner;
     private Panel panel;
+
+    private Mat4 proj, view;
 
     public Renderer3D(LineRasterizer liner, Panel panel) {
         this.liner = liner;
@@ -22,6 +26,11 @@ public class Renderer3D {
     }
 
     public void render(Mesh mesh) {
+
+        // DODRZET MVP PORADI!!!
+        // Mat4 mvp = new Mat4(mesh.getModelMat()).mul(view).mul(proj);
+        Mat4 mvp = new Mat4(mesh.getModelMat()); // zatim, aby nevyhodilo error
+
         for (int i = 0; i < mesh.getIB().size(); i += 2) {
             int index1 = mesh.getIB().get(i);
             int index2 = mesh.getIB().get(i + 1);
@@ -35,33 +44,39 @@ public class Renderer3D {
                         (int) Math.round(a.getX()),
                         (int) Math.round(a.getY()),
                         (int) Math.round(b.getX()),
-                        (int) Math.round(b.getY()),
-                        Color.RED);
-                liner.rasterize(line, false);
-            } else { // pro všechny objekty v NDC
+                        (int) Math.round(b.getY())
+                );
 
-                a = a.mul(mesh.getModelMat());
-                b = b.mul(mesh.getModelMat());
+                // liner.setColor(Color.RED);
+                liner.rasterize(line);
+            }
+            else { // pro všechny objekty v NDC
 
-                test(a, b);
+                a = a.mul(mvp);
+                b = b.mul(mvp);
+
+                // test(a, b);
+
                 // 4. krok pipeline: ořezání
                 // Prezentace F -> Slide 88
-                if (isInView(a, b)) {
+                // if (isInView(a, b)) {
 
                     // 5. krok pipeline: dehomogenizace
                     // prezentace F -> Slide 94
 
-                    Vec3D aToWindow = transformToWindow(new Vec3D(a));
-                    Vec3D bToWindow = transformToWindow(new Vec3D(b));
+                        Vec3D aToWindow = transformToWindow(new Vec3D(a));
+                        Vec3D bToWindow = transformToWindow(new Vec3D(b));
 
-                    Line line = new Line(
-                            (int) Math.round(aToWindow.getX()),
-                            (int) Math.round(aToWindow.getY()),
-                            (int) Math.round(bToWindow.getX()),
-                            (int) Math.round(bToWindow.getY()),
-                            Color.RED);
-                    liner.rasterize(line, false);
-                }
+                        Line line = new Line(
+                                (int) Math.round(aToWindow.getX()),
+                                (int) Math.round(aToWindow.getY()),
+                                (int) Math.round(bToWindow.getX()),
+                                (int) Math.round(bToWindow.getY())
+                        );
+                        // liner.setColor(Color.WHITE);
+                        liner.rasterize(line);
+
+                // }
             }
 
         }
@@ -109,6 +124,14 @@ public class Renderer3D {
         System.out.println("Too far? " + tooFar + ". B.z is: " + b.getZ() + ", should be <= A.w: " + b.getW());
 
         System.out.println("=====================");
+    }
+
+    public void setProj(Mat4 proj) {
+        this.proj = proj;
+    }
+
+    public void setView(Mat4 view) {
+        this.view = view;
     }
 
 }

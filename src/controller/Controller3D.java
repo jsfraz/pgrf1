@@ -25,6 +25,9 @@ public class Controller3D implements Controller {
     private double posun = 0.1;
 
     Mat4 maticePosunu, maticeRotace;
+
+    private Mat4 proj; // projekce
+    private Camera camera; // pozorovatel
     
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -36,8 +39,16 @@ public class Controller3D implements Controller {
 
     @Override
     public void initObjects() {
+        // TODO vhodne doplnit parametry podle: prezentace F -> Slide 50
+        // camera = new Camera();
+        // TODO vhodne doplnit parametry podle: Prezentace F -> Slide 58
+        // proj = new Mat4PerspRH();
+
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         renderer3D = new Renderer3D(lineRasterizer, panel);
+
+        // renderer3D.setView(camera.getViewMatrix());
+        // renderer3D.setProj(proj);
 
         triangle = new Triangle();
         arrow = new Arrow();

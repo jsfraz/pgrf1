@@ -17,7 +17,11 @@ public abstract class LineRasterizer {
         drawLine(line.getStart().x, line.getStart().y, line.getEnd().x, line.getEnd().y, line.getColor(), angle);
     }
 
-    protected void drawLine(int x1, int y1, int x2, int y2, Color color, boolean angle) {
-        
+    protected void drawLine(int x1, int y1, int x2, int y2, Color color, boolean angle) { }
+
+    public void rasterize(Line line) {
+        drawLine(line.getStart().x, line.getStart().y, line.getEnd().x, line.getEnd().y, line.getColor(), false);
     }
+
+    protected void drawLine(int x1, int y1, int x2, int y2, Color color) { }
 }
