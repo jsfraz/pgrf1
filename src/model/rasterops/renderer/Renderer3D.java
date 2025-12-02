@@ -28,7 +28,7 @@ public class Renderer3D {
     public void render(Mesh mesh) {
 
         // DODRZET MVP PORADI!!!
-        Mat4 mvp = new Mat4(mesh.getModelMat()).mul(view).mul(proj);
+        Mat4 mvp = mesh.getModelMat().mul(view).mul(proj);
 
         for (int i = 0; i < mesh.getIB().size(); i += 2) {
             int index1 = mesh.getIB().get(i);

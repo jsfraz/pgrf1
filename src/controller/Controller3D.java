@@ -11,8 +11,6 @@ import view.Panel;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 public class Controller3D implements Controller {
 
@@ -55,24 +53,16 @@ public class Controller3D implements Controller {
     @Override
     public void initObjects() {
         // Inicializace kamery
-        camera = new Camera();
-        // Nastavení pozice kamery, azimut 225°, zenit -22.5°, režim třetí osoby, vzdálenost 2
-        camera = camera.withPosition(new Vec3D(0, 0, -3))
-                .withAzimuth(Math.PI * 1.25)
-                .withZenith(Math.PI * -0.125)
-                .withFirstPerson(false)
-                .withRadius(2);
-
-        // Vytvoření projekční matice (perspektivní projekce) s poměrem stran 3:2, near plane 0.1, far plane 20
-        proj = new Mat4PerspRH(3, 2, 0.1, 20);
+        camera = new Camera(new Vec3D(3, 3, 3), Math.PI * 1.25, -1*(Math.PI / 4), 3, true);
+        // Projekční matice
+        proj = new Mat4PerspRH(Math.toRadians(90), (double) panel.getHeight()/panel.getWidth(), 0.1, 100);
 
         // Inicializace rasterizeru a rendereru
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         renderer3D = new Renderer3D(lineRasterizer, panel);
 
-        // Nastavení view matice (pohled kamery)
+        // Pohled matice
         renderer3D.setView(camera.getViewMatrix());
-        // Nastavení projekční matice
         renderer3D.setProj(proj);
 
         // Vytvoření 3D objektů
