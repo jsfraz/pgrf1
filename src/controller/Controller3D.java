@@ -42,6 +42,9 @@ public class Controller3D implements Controller {
     Mat4 maticePosunu, maticeRotace, maticeScale;
 
     private Mat4 proj; // projekce
+    private Mat4 projPerspective; // Perspektivní projekce
+    private Mat4 projOrthogonal; // Ortogonální projekce
+    private boolean isPerspective = true; // Typ projekce
     private Camera camera; // pozorovatel
 
     // Pohyb kamery
@@ -71,7 +74,9 @@ public class Controller3D implements Controller {
         // Inicializace kamery
         camera = new Camera(new Vec3D(3, 3, 3), Math.PI * 1.25, -1 * (Math.PI / 4), 3, true);
         // Projekční matice
-        proj = new Mat4PerspRH(Math.toRadians(90), (double) panel.getHeight() / panel.getWidth(), 0.1, 100);
+        projPerspective = new Mat4PerspRH(Math.toRadians(90), (double) panel.getHeight() / panel.getWidth(), 0.1, 100);
+        projOrthogonal = new Mat4OrthoRH(5, 5, 0.1, 100);
+        proj = projPerspective;
 
         // Inicializace rasterizeru a rendereru
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
@@ -126,6 +131,13 @@ public class Controller3D implements Controller {
                         case Plus -> DirectionMode.Minus;
                         case Minus -> DirectionMode.Plus;
                     };
+                    updateStatusLabel();
+                }
+                // Přepínání projekce
+                if (e.getKeyCode() == KeyEvent.VK_P) {
+                    isPerspective = !isPerspective;
+                    proj = isPerspective ? projPerspective : projOrthogonal;
+                    renderer3D.setProj(proj);
                     updateStatusLabel();
                 }
                 // Rotace
@@ -300,8 +312,9 @@ public class Controller3D implements Controller {
             case Y -> "#00ff00";
             case Z -> "#0000ff";
         };
+        String projectionType = isPerspective ? "Perspektivní" : "Ortogonální";
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span></html>",
-                selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000", directionMode.name()));
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span> | Projekce: <b>%s</b> <span style='color: gray;'>(P)</span></html>",
+                selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000", directionMode.name(), projectionType));
     }
 }
