@@ -12,7 +12,7 @@ public class Arrow extends Mesh {
 
     public Arrow() {
 
-            // NDC
+        // NDC
         vertexBuffer.add(new Point3D(0,0,0));      // 0
         vertexBuffer.add(new Point3D(0.8,0,0));    // 1
         vertexBuffer.add(new Point3D(0.8,-0.5,0)); // 2
@@ -26,9 +26,5 @@ public class Arrow extends Mesh {
                 3, 4,
                 1, 4
         );
-
-
-
     }
-
 }

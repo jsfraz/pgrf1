@@ -1,6 +1,5 @@
 package model.objectdata.mesh;
 
-import model.objectdata.Line;
 import transforms.Mat4;
 import transforms.Mat4Identity;
 import transforms.Point3D;

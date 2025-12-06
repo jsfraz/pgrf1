@@ -23,10 +23,15 @@ public class Renderer3D {
         this.panel = panel;
     }
 
-    public void render(Mesh mesh, Color color) {
+    public void render(Mesh mesh, Color color, boolean noTransform) {
 
         // DODRZET MVP PORADI!!!
-        Mat4 mvp = mesh.getModelMat().mul(view).mul(proj);
+        Mat4 mvp;
+        if (!noTransform) {
+            mvp = mesh.getModelMat().mul(view).mul(proj);
+        } else {
+            mvp = view.mul(proj);
+        }
 
         for (int i = 0; i < mesh.getIB().size(); i += 2) {
             int index1 = mesh.getIB().get(i);

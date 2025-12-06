@@ -1,9 +1,8 @@
 package controller;
 
-import model.objectdata.mesh.Arrow;
 import model.objectdata.mesh.Axis;
+import model.objectdata.mesh.Cube;
 import model.objectdata.mesh.Mesh;
-import model.objectdata.mesh.Triangle;
 import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.renderer.Renderer3D;
@@ -17,6 +16,9 @@ import java.util.List;
 
 import javax.swing.JLabel;
 
+import enums.AxisMode;
+import enums.DirectionMode;
+
 public class Controller3D implements Controller {
 
     private final JLabel statusLabel;
@@ -28,8 +30,12 @@ public class Controller3D implements Controller {
     // Objekty scény
     private List<Mesh> meshes = new ArrayList<>();
     private int selectedMeshIndex = 0;
+    // Aktuální osa
+    private AxisMode axisMode = AxisMode.X;
+    // Směr transformace
+    private DirectionMode directionMode = DirectionMode.Plus;
 
-    private double uhel = 90.d;
+    private double uhel = 1;
     private double posun = 0.1;
 
     Mat4 maticePosunu, maticeRotace;
@@ -76,8 +82,13 @@ public class Controller3D implements Controller {
 
         // Vytvoření 3D objektů
         meshes.addAll(List.of(
-                new Triangle(),
-                new Arrow()));
+                /*
+                 * new Triangle(),
+                 * new Arrow(),
+                 */
+                new Cube(),
+                new Cube(),
+                new Cube()));
         updateStatusLabel();
     }
 
@@ -88,7 +99,7 @@ public class Controller3D implements Controller {
             @Override
             public void keyPressed(KeyEvent e) {
                 // Vymazat plátno
-                if (e.getKeyCode() == KeyEvent.VK_C) {
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
                     // zatim reset vsech transformaci
                     for (Mesh mesh : meshes) {
                         mesh.setModelMat(new Mat4Identity());
@@ -99,14 +110,48 @@ public class Controller3D implements Controller {
                     selectedMeshIndex = (selectedMeshIndex + 1) % meshes.size();
                     updateStatusLabel();
                 }
-                // Aktualizace transformací objektů
+                // Cyklení os
+                if (e.getKeyCode() == KeyEvent.VK_C) {
+                    axisMode = switch (axisMode) {
+                        case X -> AxisMode.Y;
+                        case Y -> AxisMode.Z;
+                        case Z -> AxisMode.X;
+                    };
+                    updateStatusLabel();
+                }
+                // Cyklení směru
+                if (e.getKeyCode() == KeyEvent.VK_V) {
+                    directionMode = switch (directionMode) {
+                        case Plus -> DirectionMode.Minus;
+                        case Minus -> DirectionMode.Plus;
+                    };
+                    updateStatusLabel();
+                }
+                // Rotace
                 if (e.getKeyCode() == KeyEvent.VK_R) {
-                    maticeRotace = new Mat4RotZ(Math.toRadians(uhel));
+                    double uhelSmer = uhel;
+                    if (directionMode == DirectionMode.Minus) {
+                        uhelSmer = -uhelSmer;
+                    }
+                    maticeRotace = switch (axisMode) {
+                        case X -> new Mat4RotX(Math.toRadians(uhelSmer));
+                        case Y -> new Mat4RotY(Math.toRadians(uhelSmer));
+                        case Z -> new Mat4RotZ(Math.toRadians(uhelSmer));
+                    };
                     Mesh mesh = meshes.get(selectedMeshIndex);
                     mesh.setModelMat(mesh.getModelMat().mul(maticeRotace));
                 }
+                // Translace
                 if (e.getKeyCode() == KeyEvent.VK_T) {
-                    maticePosunu = new Mat4Transl(posun, 0, 0);
+                    double posunSmer = posun;
+                    if (directionMode == DirectionMode.Minus) {
+                        posunSmer = -posunSmer;
+                    }
+                    maticePosunu = switch (axisMode) {
+                        case X -> new Mat4Transl(posunSmer, 0, 0);
+                        case Y -> new Mat4Transl(0, posunSmer, 0);
+                        case Z -> new Mat4Transl(0, 0, posunSmer);
+                    };
                     Mesh mesh = meshes.get(selectedMeshIndex);
                     mesh.setModelMat(mesh.getModelMat().mul(maticePosunu));
                 }
@@ -208,10 +253,10 @@ public class Controller3D implements Controller {
         panel.clear();
 
         // Vykreslení všech meshů
-        renderer3D.render(new Axis(), null);
+        renderer3D.render(new Axis(), null, true);
         for (Mesh mesh : meshes) {
             boolean isSelected = (mesh == meshes.get(selectedMeshIndex));
-            renderer3D.render(mesh, !isSelected ? Color.RED : new Color(0, 255, 255));
+            renderer3D.render(mesh, !isSelected ? new Color(0, 255, 255) : new Color(255, 255, 0), false);
         }
 
         panel.repaint();
@@ -226,8 +271,13 @@ public class Controller3D implements Controller {
     // Aktualizace status labelu
     private void updateStatusLabel() {
         String selectedObject = meshes.get(selectedMeshIndex).getClass().getSimpleName();
+        String axisColor = switch (axisMode) {
+            case X -> "#ff0000";
+            case Y -> "#00ff00";
+            case Z -> "#0000ff";
+        };
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(C)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span></html>",
-                selectedObject));
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr transformace: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span></html>",
+                selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000", directionMode.name()));
     }
 }
