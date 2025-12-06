@@ -9,17 +9,24 @@ import model.rasterops.renderer.Renderer3D;
 import transforms.*;
 import view.Panel;
 
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+import java.awt.Color;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.JLabel;
 
 public class Controller3D implements Controller {
+
+    private final JLabel statusLabel;
 
     private final Panel panel;
     private Renderer3D renderer3D;
     private LineRasterizer lineRasterizer;
 
-    private Mesh triangle;
-    private Mesh arrow;
+    // Objekty scény
+    private List<Mesh> meshes = new ArrayList<>();
+    private int selectedMeshIndex = 0;
 
     private double uhel = 90.d;
     private double posun = 0.1;
@@ -34,16 +41,17 @@ public class Controller3D implements Controller {
     private boolean aPressed = false;
     private boolean sPressed = false;
     private boolean dPressed = false;
-    
+
     // Rozhlížení myší
     private int lastMouseX, lastMouseY;
     private boolean mouseDragging = false;
-    
+
     private static final double MOVE_SPEED = 0.1;
     private static final double MOUSE_SENSITIVITY = 0.003;
 
-    public Controller3D(Panel panel) {
+    public Controller3D(Panel panel, JLabel statusLabel) {
         this.panel = panel;
+        this.statusLabel = statusLabel;
 
         initObjects();
         initListeners(panel);
@@ -53,9 +61,9 @@ public class Controller3D implements Controller {
     @Override
     public void initObjects() {
         // Inicializace kamery
-        camera = new Camera(new Vec3D(3, 3, 3), Math.PI * 1.25, -1*(Math.PI / 4), 3, true);
+        camera = new Camera(new Vec3D(3, 3, 3), Math.PI * 1.25, -1 * (Math.PI / 4), 3, true);
         // Projekční matice
-        proj = new Mat4PerspRH(Math.toRadians(90), (double) panel.getHeight()/panel.getWidth(), 0.1, 100);
+        proj = new Mat4PerspRH(Math.toRadians(90), (double) panel.getHeight() / panel.getWidth(), 0.1, 100);
 
         // Inicializace rasterizeru a rendereru
         lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
@@ -66,8 +74,10 @@ public class Controller3D implements Controller {
         renderer3D.setProj(proj);
 
         // Vytvoření 3D objektů
-        triangle = new Triangle();
-        arrow = new Arrow();
+        meshes.addAll(List.of(
+                new Triangle(),
+                new Arrow()));
+        updateStatusLabel();
     }
 
     @Override
@@ -76,20 +86,30 @@ public class Controller3D implements Controller {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                // na klávesu C vymazat plátno
+                // Vymazat plátno
                 if (e.getKeyCode() == KeyEvent.VK_C) {
                     // zatim reset vsech transformaci
-                    arrow.setModelMat(new Mat4Identity());
+                    for (Mesh mesh : meshes) {
+                        mesh.setModelMat(new Mat4Identity());
+                    }
                 }
+                // Cyklení objektů
+                if (e.getKeyCode() == KeyEvent.VK_X) {
+                    selectedMeshIndex = (selectedMeshIndex + 1) % meshes.size();
+                    updateStatusLabel();
+                }
+                // Aktualizace transformací objektů
                 if (e.getKeyCode() == KeyEvent.VK_R) {
                     maticeRotace = new Mat4RotZ(Math.toRadians(uhel));
-                    arrow.setModelMat(arrow.getModelMat().mul(maticeRotace));
+                    Mesh mesh = meshes.get(selectedMeshIndex);
+                    mesh.setModelMat(mesh.getModelMat().mul(maticeRotace));
                 }
                 if (e.getKeyCode() == KeyEvent.VK_T) {
                     maticePosunu = new Mat4Transl(posun, 0, 0);
-                    arrow.setModelMat(arrow.getModelMat().mul(maticePosunu));
+                    Mesh mesh = meshes.get(selectedMeshIndex);
+                    mesh.setModelMat(mesh.getModelMat().mul(maticePosunu));
                 }
-                
+
                 // WASD pohyb kamery
                 if (e.getKeyCode() == KeyEvent.VK_W) {
                     wPressed = true;
@@ -103,11 +123,11 @@ public class Controller3D implements Controller {
                 if (e.getKeyCode() == KeyEvent.VK_D) {
                     dPressed = true;
                 }
-                
+
                 updateCamera();
                 renderScene();
             }
-            
+
             @Override
             public void keyReleased(KeyEvent e) {
                 // Zastavení pohybu při puštění klávesy
@@ -126,46 +146,45 @@ public class Controller3D implements Controller {
             }
 
         });
-        
+
         // Listener pro rozhlížení myší
-        panel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+        panel.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
-            public void mouseDragged(java.awt.event.MouseEvent e) {
+            public void mouseDragged(MouseEvent e) {
                 if (mouseDragging) {
                     int dx = e.getX() - lastMouseX;
                     int dy = e.getY() - lastMouseY;
-                    
+
                     // Změna azimuth a zenith podle pohybu myši
                     camera = camera.addAzimuth(dx * MOUSE_SENSITIVITY);
                     camera = camera.addZenith(-dy * MOUSE_SENSITIVITY);
-                    
+
                     // Aktualizace view matice
                     renderer3D.setView(camera.getViewMatrix());
-                    
+
                     renderScene();
                 }
-                
+
                 lastMouseX = e.getX();
                 lastMouseY = e.getY();
             }
         });
-        
-        panel.addMouseListener(new java.awt.event.MouseAdapter() {
+
+        panel.addMouseListener(new MouseAdapter() {
             @Override
-            public void mousePressed(java.awt.event.MouseEvent e) {
+            public void mousePressed(MouseEvent e) {
                 mouseDragging = true;
                 lastMouseX = e.getX();
                 lastMouseY = e.getY();
             }
-            
+
             @Override
-            public void mouseReleased(java.awt.event.MouseEvent e) {
+            public void mouseReleased(MouseEvent e) {
                 mouseDragging = false;
             }
         });
-
     }
-    
+
     private void updateCamera() {
         if (wPressed) {
             camera = camera.forward(MOVE_SPEED);
@@ -179,7 +198,7 @@ public class Controller3D implements Controller {
         if (dPressed) {
             camera = camera.right(MOVE_SPEED);
         }
-        
+
         // Aktualizace view matice
         renderer3D.setView(camera.getViewMatrix());
     }
@@ -187,8 +206,11 @@ public class Controller3D implements Controller {
     private void renderScene() {
         panel.clear();
 
-        renderer3D.render(triangle);
-        renderer3D.render(arrow);
+        // Vykreslení všech meshů
+        for (Mesh mesh : meshes) {
+            boolean isSelected = (mesh == meshes.get(selectedMeshIndex));
+            renderer3D.render(mesh, !isSelected ? Color.RED : Color.BLUE);
+        }
 
         panel.repaint();
     }
@@ -199,4 +221,11 @@ public class Controller3D implements Controller {
         // TODO
     }
 
+    // Aktualizace status labelu
+    private void updateStatusLabel() {
+        String selectedObject = meshes.get(selectedMeshIndex).getClass().getSimpleName();
+        statusLabel.setText(String.format(
+                "<html>Smazat <span style='color: gray;'>(C)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span></html>",
+                selectedObject));
+    }
 }

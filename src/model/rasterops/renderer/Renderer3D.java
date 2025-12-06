@@ -25,7 +25,7 @@ public class Renderer3D {
         this.panel = panel;
     }
 
-    public void render(Mesh mesh) {
+    public void render(Mesh mesh, Color color) {
 
         // DODRZET MVP PORADI!!!
         Mat4 mvp = mesh.getModelMat().mul(view).mul(proj);
@@ -37,48 +37,31 @@ public class Renderer3D {
             Point3D a = mesh.getVB().get(index1);
             Point3D b = mesh.getVB().get(index2);
 
-            if (mesh instanceof Triangle) { // pro DC objekty
+            // Všechny objekty v NDC
+            a = a.mul(mvp);
+            b = b.mul(mvp);
+
+            // 4. krok pipeline: ořezání
+            // Prezentace F -> Slide 88
+            if (isInView(a, b)) {
+
+                // 5. krok pipeline: dehomogenizace
+                // prezentace F -> Slide 94
+                Vec3D aDehomog = a.dehomog().orElse(new Vec3D(0, 0, 0));
+                Vec3D bDehomog = b.dehomog().orElse(new Vec3D(0, 0, 0));
+
+                // 6. krok pipeline: transformace do souřadnic okna
+                Vec3D aToWindow = transformToWindow(aDehomog);
+                Vec3D bToWindow = transformToWindow(bDehomog);
 
                 Line line = new Line(
-                        (int) Math.round(a.getX()),
-                        (int) Math.round(a.getY()),
-                        (int) Math.round(b.getX()),
-                        (int) Math.round(b.getY())
+                        (int) Math.round(aToWindow.getX()),
+                        (int) Math.round(aToWindow.getY()),
+                        (int) Math.round(bToWindow.getX()),
+                        (int) Math.round(bToWindow.getY())
                 );
+                liner.rasterize(line, color);
 
-                // liner.setColor(Color.RED);
-                liner.rasterize(line);
-            }
-            else { // pro všechny objekty v NDC
-
-                a = a.mul(mvp);
-                b = b.mul(mvp);
-
-                // test(a, b);
-
-                // 4. krok pipeline: ořezání
-                // Prezentace F -> Slide 88
-                if (isInView(a, b)) {
-
-                    // 5. krok pipeline: dehomogenizace
-                    // prezentace F -> Slide 94
-                    Vec3D aDehomog = a.dehomog().orElse(new Vec3D(0, 0, 0));
-                    Vec3D bDehomog = b.dehomog().orElse(new Vec3D(0, 0, 0));
-
-                    // 6. krok pipeline: transformace do souřadnic okna
-                    Vec3D aToWindow = transformToWindow(aDehomog);
-                    Vec3D bToWindow = transformToWindow(bDehomog);
-
-                    Line line = new Line(
-                            (int) Math.round(aToWindow.getX()),
-                            (int) Math.round(aToWindow.getY()),
-                            (int) Math.round(bToWindow.getX()),
-                            (int) Math.round(bToWindow.getY())
-                    );
-                    // liner.setColor(Color.WHITE);
-                    liner.rasterize(line);
-
-                }
             }
 
         }

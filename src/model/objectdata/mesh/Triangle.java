@@ -12,9 +12,10 @@ public class Triangle extends Mesh {
 
     public Triangle() {
 
-        Point3D p1 = new Point3D(890., 200., 1.);
-        Point3D p2 = new Point3D(950., 280., 1.);
-        Point3D p3 = new Point3D(820., 330., 1.);
+        // NDC souřadnice (normalizované)
+        Point3D p1 = new Point3D(0, 0.5, 0);
+        Point3D p2 = new Point3D(0.5, -0.5, 0);
+        Point3D p3 = new Point3D(-0.5, -0.5, 0);
 
         vertexBuffer.add(p1); // 0
         vertexBuffer.add(p2); // 1

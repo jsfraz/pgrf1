@@ -18,7 +18,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
     // Nevýhody:
     // - Pro úsečky do určitých kvadrantů je třeba ho modifikovat
     @Override
-    public void drawLine(int x1, int y1, int x2, int y2, Color color, boolean angle) {
+    public void drawLine(int x1, int y1, int x2, int y2, Color color) {
         // Kontrola pro speciální případy
         if (x1 == x2 && y1 == y2) {
             // Stejný bod, vykresli pouze jeden pixel
@@ -30,48 +30,12 @@ public class LineRasterizerTrivial extends LineRasterizer {
         int dx = x2 - x1;
         int dy = y2 - y1;
 
-        // Zarovnání na pravé a diagonální úhly
-        if (angle) {
-            // Absolutní hodnoty
-            int absDx = Math.abs(dx);
-            int absDy = Math.abs(dy);
-
-            // Určení úhlu podle poměru dx a dy
-            double ratio = (absDy == 0) ? Double.MAX_VALUE : (double) absDx / absDy;
-
-            if (ratio > 2.41) { // Blíž k horizontální čáře (0° nebo 180°)
-                y2 = y1; // Vodorovná čára
-            } else if (ratio < 0.41) { // Blíž k vertikální čáře (90° nebo 270°)
-                x2 = x1; // Svislá čára
-            } else { // Diagonální čára (45°, 135°, 225° nebo 315°)
-                // Úprava aby byl zachován směr ale délka v obou osách byla stejná
-                int min = Math.min(absDx, absDy);
-
-                // Nové souřadnice se zachováním správného směru
-                if (dx >= 0) {
-                    x2 = x1 + min;
-                } else {
-                    x2 = x1 - min;
-                }
-
-                if (dy >= 0) {
-                    y2 = y1 + min;
-                } else {
-                    y2 = y1 - min;
-                }
-            }
-
-            // Přepočítání dx a dy po změně bodu (x2, y2)
-            dx = x2 - x1;
-            dy = y2 - y1;
-        }
-
         // 2. if abs(dx) > abs(dy) (iterate by x)
         if (Math.abs(dx) > Math.abs(dy)) {
             // 3. if x1 > x2:
             // prohod (x1, y1) s (x2, y2) - draw(x2, y2, x1, y1)
             if (x1 > x2) {
-                drawLine(x2, y2, x1, y1, color, angle);
+                drawLine(x2, y2, x1, y1, color);
             } else {
                 // Kontrola dělení nulou pro směrnici
                 if (x2 - x1 != 0) {
@@ -94,7 +58,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
             // 4. if y1 > y2:
             // prohod (x1, y1) s (x2, y2)
             if (y1 > y2) {
-                drawLine(x2, y2, x1, y1, color, angle);
+                drawLine(x2, y2, x1, y1, color);
             } else {
                 // Kontrola dělení nulou pro směrnici
                 if (y2 - y1 != 0) {
@@ -114,10 +78,5 @@ public class LineRasterizerTrivial extends LineRasterizer {
                 }
             }
         }
-    }
-
-    @Override
-    public void drawLine(int x1, int y1, int x2, int y2, Color color) {
-        drawLine(x1, y1, x2, y2, color, false);
     }
 }
