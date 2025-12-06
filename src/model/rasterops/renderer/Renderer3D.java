@@ -1,9 +1,7 @@
 package model.rasterops.renderer;
 
 import model.objectdata.Line;
-import model.objectdata.mesh.Arrow;
 import model.objectdata.mesh.Mesh;
-import model.objectdata.mesh.Triangle;
 import model.rasterops.LineRasterizer;
 import transforms.Mat4;
 import transforms.Point3D;
@@ -36,6 +34,12 @@ public class Renderer3D {
 
             Point3D a = mesh.getVB().get(index1);
             Point3D b = mesh.getVB().get(index2);
+            
+            // Určení barvy pro hranu
+            Color edgeColor = color;
+            if (!mesh.getEdgeColors().isEmpty() && i / 2 < mesh.getEdgeColors().size()) {
+                edgeColor = mesh.getEdgeColors().get(i / 2);
+            }
 
             // Všechny objekty v NDC
             a = a.mul(mvp);
@@ -60,7 +64,7 @@ public class Renderer3D {
                         (int) Math.round(bToWindow.getX()),
                         (int) Math.round(bToWindow.getY())
                 );
-                liner.rasterize(line, color);
+                liner.rasterize(line, edgeColor);
 
             }
 
@@ -102,6 +106,7 @@ public class Renderer3D {
         return aVisible || bVisible;
     }
 
+    @SuppressWarnings("unused")
     private void test(Point3D a, Point3D b) {
         boolean tooLeft = (a.getX() < -a.getW());
         boolean tooRight = (a.getX() > a.getW());

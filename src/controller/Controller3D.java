@@ -1,6 +1,7 @@
 package controller;
 
 import model.objectdata.mesh.Arrow;
+import model.objectdata.mesh.Axis;
 import model.objectdata.mesh.Mesh;
 import model.objectdata.mesh.Triangle;
 import model.rasterops.LineRasterizer;
@@ -207,9 +208,10 @@ public class Controller3D implements Controller {
         panel.clear();
 
         // Vykreslení všech meshů
+        renderer3D.render(new Axis(), null);
         for (Mesh mesh : meshes) {
             boolean isSelected = (mesh == meshes.get(selectedMeshIndex));
-            renderer3D.render(mesh, !isSelected ? Color.RED : Color.BLUE);
+            renderer3D.render(mesh, !isSelected ? Color.RED : new Color(0, 255, 255));
         }
 
         panel.repaint();

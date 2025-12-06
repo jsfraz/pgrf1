@@ -5,6 +5,7 @@ import transforms.Mat4;
 import transforms.Mat4Identity;
 import transforms.Point3D;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,12 +23,16 @@ public abstract class Mesh {
     List<Point3D> vertexBuffer = new ArrayList<>();
     // seznam hran
     List<Integer> indexBuffer = new ArrayList<>();
-    // color
-    // isSelected
+    // barvy pro jednotlivé hrany
+    List<Color> edgeColors = new ArrayList<>();
     Mat4 modelMat = new Mat4Identity();
 
     protected void addIndices(Integer... indices) {
         indexBuffer.addAll(Arrays.asList(indices));
+    }
+    
+    protected void addEdgeColor(Color color) {
+        edgeColors.add(color);
     }
 
     public List<Point3D> getVB() {
@@ -36,6 +41,10 @@ public abstract class Mesh {
 
     public List<Integer> getIB() {
         return indexBuffer;
+    }
+    
+    public List<Color> getEdgeColors() {
+        return edgeColors;
     }
 
     public Mat4 getModelMat() {
