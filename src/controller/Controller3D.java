@@ -37,8 +37,9 @@ public class Controller3D implements Controller {
 
     private double uhel = 1;
     private double posun = 0.1;
+    private double meritko = 1.1;
 
-    Mat4 maticePosunu, maticeRotace;
+    Mat4 maticePosunu, maticeRotace, maticeScale;
 
     private Mat4 proj; // projekce
     private Camera camera; // pozorovatel
@@ -154,6 +155,29 @@ public class Controller3D implements Controller {
                     };
                     Mesh mesh = meshes.get(selectedMeshIndex);
                     mesh.setModelMat(mesh.getModelMat().mul(maticePosunu));
+                }
+                // Změna měřítka
+                if (e.getKeyCode() == KeyEvent.VK_G) {
+                    double meritkoSmer = meritko;
+                    if (directionMode == DirectionMode.Minus) {
+                        meritkoSmer = 1.0 / meritkoSmer;
+                    }
+                    Mesh mesh = meshes.get(selectedMeshIndex);
+                    Mat4 currentMat = mesh.getModelMat();
+                    
+                    // Extrakce aktuální pozice z transformační matice
+                    Vec3D position = new Vec3D(
+                        currentMat.get(0, 3),
+                        currentMat.get(1, 3),
+                        currentMat.get(2, 3)
+                    );
+                    
+                    // Odstranění translace, aplikace škálování a vrácení translace
+                    Mat4 translToOrigin = new Mat4Transl(-position.getX(), -position.getY(), -position.getZ());
+                    Mat4 translBack = new Mat4Transl(position.getX(), position.getY(), position.getZ());
+                    maticeScale = new Mat4Scale(meritkoSmer, meritkoSmer, meritkoSmer);
+                    
+                    mesh.setModelMat(translBack.mul(maticeScale).mul(translToOrigin).mul(currentMat));
                 }
 
                 // WASD pohyb kamery
@@ -277,7 +301,7 @@ public class Controller3D implements Controller {
             case Z -> "#0000ff";
         };
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr transformace: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span></html>",
+                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span></html>",
                 selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000", directionMode.name()));
     }
 }
