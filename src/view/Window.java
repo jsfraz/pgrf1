@@ -9,7 +9,7 @@ public class Window extends JFrame {
     private final JLabel statusLabel;
 
     public Window(int width, int height) {
-        panel = new Panel(width, height);
+        panel = new Panel(width, height, this);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);

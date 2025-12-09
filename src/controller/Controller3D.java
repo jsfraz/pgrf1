@@ -14,6 +14,7 @@ import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.renderer.Renderer3D;
 import transforms.*;
+import view.NumberInputDialog;
 import view.Panel;
 
 import java.awt.Color;
@@ -78,6 +79,12 @@ public class Controller3D implements Controller {
 
     @Override
     public void initObjects() {
+        int curveAccuracy = 10;
+        NumberInputDialog dialog = new NumberInputDialog(1, 50, curveAccuracy,"Vyberte přesnost křivek", panel.getParentFrame());
+        if (dialog.isConfirmed()) {
+            curveAccuracy = dialog.getSelectedValue();
+        }
+
         // Inicializace kamery
         camera = new Camera(new Vec3D(6, 6, 6), Math.PI * 1.25, -1 * (Math.PI / 4), 3, true);
         // Projekční matice
@@ -103,17 +110,17 @@ public class Controller3D implements Controller {
                 new FergusonCurve(),
                 new CoonsCurve(),
                 new BezierCurve(),
-                new UtahTeapot()));
+                new UtahTeapot(curveAccuracy)));
 
         // Rozmístění objektů do kříže (+X, -X, +Y, -Y)
         // Maximálně 2 objekty na jednu stranu, vzdálenost mezi objekty
         double spacing = 4; // Odstup mezi objekty
         int objectsPerArm = 2; // Maximálně 2 objekty na jednu stranu
-        
+
         for (int i = 0; i < meshes.size(); i++) {
             Mesh mesh = meshes.get(i);
             double x = 0, y = 0;
-            
+
             if (i < objectsPerArm) {
                 // +X osa (první 2 objekty)
                 x = (i + 1) * spacing;
@@ -127,7 +134,7 @@ public class Controller3D implements Controller {
                 // -Y osa (zbylé objekty)
                 y = -(i - objectsPerArm * 3 + 1) * spacing;
             }
-            
+
             mesh.setModelMat(new Mat4Transl(x, y, 0));
         }
 
@@ -186,18 +193,17 @@ public class Controller3D implements Controller {
                     };
                     Mesh mesh = meshes.get(selectedMeshIndex);
                     Mat4 currentMat = mesh.getModelMat();
-                    
+
                     // Extrakce aktuální pozice z transformační matice
                     Vec3D position = new Vec3D(
-                        currentMat.get(0, 3),
-                        currentMat.get(1, 3),
-                        currentMat.get(2, 3)
-                    );
-                    
+                            currentMat.get(0, 3),
+                            currentMat.get(1, 3),
+                            currentMat.get(2, 3));
+
                     // Odstranění translace, aplikace rotace a vrácení translace
                     Mat4 translToOrigin = new Mat4Transl(-position.getX(), -position.getY(), -position.getZ());
                     Mat4 translBack = new Mat4Transl(position.getX(), position.getY(), position.getZ());
-                    
+
                     mesh.setModelMat(translBack.mul(maticeRotace).mul(translToOrigin).mul(currentMat));
                 }
                 // Translace
@@ -222,19 +228,18 @@ public class Controller3D implements Controller {
                     }
                     Mesh mesh = meshes.get(selectedMeshIndex);
                     Mat4 currentMat = mesh.getModelMat();
-                    
+
                     // Extrakce aktuální pozice z transformační matice
                     Vec3D position = new Vec3D(
-                        currentMat.get(0, 3),
-                        currentMat.get(1, 3),
-                        currentMat.get(2, 3)
-                    );
-                    
+                            currentMat.get(0, 3),
+                            currentMat.get(1, 3),
+                            currentMat.get(2, 3));
+
                     // Odstranění translace, aplikace škálování a vrácení translace
                     Mat4 translToOrigin = new Mat4Transl(-position.getX(), -position.getY(), -position.getZ());
                     Mat4 translBack = new Mat4Transl(position.getX(), position.getY(), position.getZ());
                     maticeScale = new Mat4Scale(meritkoSmer, meritkoSmer, meritkoSmer);
-                    
+
                     mesh.setModelMat(translBack.mul(maticeScale).mul(translToOrigin).mul(currentMat));
                 }
 
@@ -355,6 +360,7 @@ public class Controller3D implements Controller {
         String projectionType = isPerspective ? "Perspektivní" : "Ortogonální";
         statusLabel.setText(String.format(
                 "<html>Reset <span style='color: gray;'>(Esc)</span> | Objekt: <span style='color: #ffff00; background-color: #0000ff; font-weight: bold;'>%s</span> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span> | Projekce: <b>%s</b> <span style='color: gray;'>(P)</span></html>",
-                selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000", directionMode.name(), projectionType));
+                selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000",
+                directionMode.name(), projectionType));
     }
 }

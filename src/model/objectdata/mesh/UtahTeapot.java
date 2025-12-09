@@ -11,9 +11,16 @@ import java.util.List;
 
 public class UtahTeapot extends Mesh {
     
-    private static final int PATCH_RESOLUTION = 10; // Rozlišení každého patche (10x10 bodů)
+    private static final int DEFAULT_RESOLUTION = 10; // Výchozí rozlišení
+    
+    private final int patchResolution;
     
     public UtahTeapot() {
+        this(DEFAULT_RESOLUTION);
+    }
+    
+    public UtahTeapot(int resolution) {
+        this.patchResolution = Math.max(1, resolution); // Minimálně 1
         List<Point3D> controlPoints = loadControlPoints();
         
         if (controlPoints.isEmpty()) {
@@ -40,37 +47,37 @@ public class UtahTeapot extends Mesh {
             // Generování bodů na ploše pomocí parametrů u,v
             int startVertex = vertexBuffer.size();
             
-            for (int u = 0; u <= PATCH_RESOLUTION; u++) {
-                for (int v = 0; v <= PATCH_RESOLUTION; v++) {
-                    double paramU = (double) u / PATCH_RESOLUTION;
-                    double paramV = (double) v / PATCH_RESOLUTION;
+            for (int u = 0; u <= patchResolution; u++) {
+                for (int v = 0; v <= patchResolution; v++) {
+                    double paramU = (double) u / patchResolution;
+                    double paramV = (double) v / patchResolution;
                     Point3D point = bezierPatch.compute(paramU, paramV);
                     vertexBuffer.add(point);
                 }
             }
             
             // Vytvoření hran mezi generovanými body (síť)
-            for (int u = 0; u < PATCH_RESOLUTION; u++) {
-                for (int v = 0; v < PATCH_RESOLUTION; v++) {
-                    int idx = startVertex + u * (PATCH_RESOLUTION + 1) + v;
+            for (int u = 0; u < patchResolution; u++) {
+                for (int v = 0; v < patchResolution; v++) {
+                    int idx = startVertex + u * (patchResolution + 1) + v;
                     
                     // Horizontální hrana
                     addIndices(idx, idx + 1);
                     
                     // Vertikální hrana
-                    addIndices(idx, idx + (PATCH_RESOLUTION + 1));
+                    addIndices(idx, idx + (patchResolution + 1));
                 }
             }
             
             // Poslední řádek a sloupec
-            for (int v = 0; v < PATCH_RESOLUTION; v++) {
-                int idx = startVertex + PATCH_RESOLUTION * (PATCH_RESOLUTION + 1) + v;
+            for (int v = 0; v < patchResolution; v++) {
+                int idx = startVertex + patchResolution * (patchResolution + 1) + v;
                 addIndices(idx, idx + 1); // Horizontální hrana na posledním řádku
             }
             
-            for (int u = 0; u < PATCH_RESOLUTION; u++) {
-                int idx = startVertex + u * (PATCH_RESOLUTION + 1) + PATCH_RESOLUTION;
-                addIndices(idx, idx + (PATCH_RESOLUTION + 1)); // Vertikální hrana na posledním sloupci
+            for (int u = 0; u < patchResolution; u++) {
+                int idx = startVertex + u * (patchResolution + 1) + patchResolution;
+                addIndices(idx, idx + (patchResolution + 1)); // Vertikální hrana na posledním sloupci
             }
         }
     }

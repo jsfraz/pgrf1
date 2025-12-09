@@ -10,6 +10,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.util.ArrayList;
 
+import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 public class Panel extends JPanel {
@@ -20,9 +21,12 @@ public class Panel extends JPanel {
     // Vykreslené polygony
     private ArrayList<Polygon> polygons = new ArrayList<Polygon>();
 
-    public Panel(int width, int height) {
+    private final JFrame parentFrame;
+
+    public Panel(int width, int height, JFrame parentFrame) {
         setPreferredSize(new Dimension(width, height));
         raster = new RasterBI(width, height);
+        this.parentFrame = parentFrame;
     }
 
     @Override
@@ -57,5 +61,9 @@ public class Panel extends JPanel {
 
     public void setCursor(int cursor) {
         setCursor(new Cursor(cursor));
+    }
+
+    public JFrame getParentFrame() {
+        return parentFrame;
     }
 }
