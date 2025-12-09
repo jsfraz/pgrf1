@@ -9,6 +9,7 @@ import model.objectdata.mesh.FergusonCurve;
 import model.objectdata.mesh.Mesh;
 import model.objectdata.mesh.Pyramid;
 import model.objectdata.mesh.Sphere;
+import model.objectdata.mesh.UtahTeapot;
 import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.renderer.Renderer3D;
@@ -100,13 +101,33 @@ public class Controller3D implements Controller {
                 new Sphere(),
                 new FergusonCurve(),
                 new CoonsCurve(),
-                new BezierCurve()));
+                new BezierCurve(),
+                new UtahTeapot()));
 
-        // Posunutí všech objektů, aby nekolidovaly
+        // Rozmístění objektů do kříže (+X, -X, +Y, -Y)
+        // Maximálně 2 objekty na jednu stranu, vzdálenost mezi objekty
+        double spacing = 4; // Odstup mezi objekty
+        int objectsPerArm = 2; // Maximálně 2 objekty na jednu stranu
+        
         for (int i = 0; i < meshes.size(); i++) {
             Mesh mesh = meshes.get(i);
-            double xOffset = i * 2.5; // Odstup 2.5 jednotky mezi objekty
-            mesh.setModelMat(new Mat4Transl(xOffset, 0, 0));
+            double x = 0, y = 0;
+            
+            if (i < objectsPerArm) {
+                // +X osa (první 2 objekty)
+                x = (i + 1) * spacing;
+            } else if (i < objectsPerArm * 2) {
+                // -X osa (objekty 2-3)
+                x = -(i - objectsPerArm + 1) * spacing;
+            } else if (i < objectsPerArm * 3) {
+                // +Y osa (objekty 4-5)
+                y = (i - objectsPerArm * 2 + 1) * spacing;
+            } else {
+                // -Y osa (zbylé objekty)
+                y = -(i - objectsPerArm * 3 + 1) * spacing;
+            }
+            
+            mesh.setModelMat(new Mat4Transl(x, y, 0));
         }
 
         updateStatusLabel();
