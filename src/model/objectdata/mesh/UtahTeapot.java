@@ -1,5 +1,7 @@
 package model.objectdata.mesh;
 
+import transforms.Bicubic;
+import transforms.Cubic;
 import transforms.Point3D;
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -9,6 +11,8 @@ import java.util.List;
 
 public class UtahTeapot extends Mesh {
     
+    private static final int PATCH_RESOLUTION = 10; // Rozlišení každého patche (10x10 bodů)
+    
     public UtahTeapot() {
         List<Point3D> controlPoints = loadControlPoints();
         
@@ -17,29 +21,56 @@ public class UtahTeapot extends Mesh {
             return;
         }
         
-        // Přidání všech kontrolních bodů do vertex bufferu
-        vertexBuffer.addAll(controlPoints);
-        
-        // Vytvoření hran mezi kontrolními body
-        // Každé 4 po sobě jdoucí body tvoří patch
+        // Vytvoření Bézierových plátů z kontrolních bodů
         int patchSize = 16; // 4x4 grid kontrolních bodů pro jeden Bézierův plát
+        int numPatches = controlPoints.size() / patchSize;
         
-        for (int patchStart = 0; patchStart + patchSize <= controlPoints.size(); patchStart += patchSize) {
-            // Propojení bodů v gridu 4x4
-            for (int row = 0; row < 4; row++) {
-                for (int col = 0; col < 3; col++) {
-                    int idx = patchStart + row * 4 + col;
-                    // Horizontální hrany
-                    addIndices(idx, idx + 1);
+        for (int patchIndex = 0; patchIndex < numPatches; patchIndex++) {
+            int patchStart = patchIndex * patchSize;
+            
+            // Získání 16 kontrolních bodů pro tento patch
+            Point3D[] patchPoints = new Point3D[16];
+            for (int i = 0; i < 16; i++) {
+                patchPoints[i] = controlPoints.get(patchStart + i);
+            }
+            
+            // Vytvoření Bicubic Bézierova plátu
+            Bicubic bezierPatch = new Bicubic(Cubic.BEZIER, patchPoints);
+            
+            // Generování bodů na ploše pomocí parametrů u,v
+            int startVertex = vertexBuffer.size();
+            
+            for (int u = 0; u <= PATCH_RESOLUTION; u++) {
+                for (int v = 0; v <= PATCH_RESOLUTION; v++) {
+                    double paramU = (double) u / PATCH_RESOLUTION;
+                    double paramV = (double) v / PATCH_RESOLUTION;
+                    Point3D point = bezierPatch.compute(paramU, paramV);
+                    vertexBuffer.add(point);
                 }
             }
             
-            for (int col = 0; col < 4; col++) {
-                for (int row = 0; row < 3; row++) {
-                    int idx = patchStart + row * 4 + col;
-                    // Vertikální hrany
-                    addIndices(idx, idx + 4);
+            // Vytvoření hran mezi generovanými body (síť)
+            for (int u = 0; u < PATCH_RESOLUTION; u++) {
+                for (int v = 0; v < PATCH_RESOLUTION; v++) {
+                    int idx = startVertex + u * (PATCH_RESOLUTION + 1) + v;
+                    
+                    // Horizontální hrana
+                    addIndices(idx, idx + 1);
+                    
+                    // Vertikální hrana
+                    addIndices(idx, idx + (PATCH_RESOLUTION + 1));
                 }
+            }
+            
+            // Poslední řádek a sloupec
+            for (int v = 0; v < PATCH_RESOLUTION; v++) {
+                int idx = startVertex + PATCH_RESOLUTION * (PATCH_RESOLUTION + 1) + v;
+                addIndices(idx, idx + 1); // Horizontální hrana na posledním řádku
+            }
+            
+            for (int u = 0; u < PATCH_RESOLUTION; u++) {
+                int idx = startVertex + u * (PATCH_RESOLUTION + 1) + PATCH_RESOLUTION;
+                addIndices(idx, idx + (PATCH_RESOLUTION + 1)); // Vertikální hrana na posledním sloupci
             }
         }
     }

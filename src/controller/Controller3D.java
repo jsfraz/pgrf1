@@ -94,6 +94,7 @@ public class Controller3D implements Controller {
         renderer3D.setProj(proj);
 
         // Vytvoření 3D objektů
+        meshes.clear();
         meshes.addAll(List.of(
                 new Cube(),
                 new Pyramid(),
@@ -139,12 +140,9 @@ public class Controller3D implements Controller {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                // Vymazat plátno
+                // Reset transformací
                 if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
-                    // zatim reset vsech transformaci
-                    for (Mesh mesh : meshes) {
-                        mesh.setModelMat(new Mat4Identity());
-                    }
+                    initObjects();
                 }
                 // Cyklení objektů
                 if (e.getKeyCode() == KeyEvent.VK_X) {
@@ -187,7 +185,20 @@ public class Controller3D implements Controller {
                         case Z -> new Mat4RotZ(Math.toRadians(uhelSmer));
                     };
                     Mesh mesh = meshes.get(selectedMeshIndex);
-                    mesh.setModelMat(mesh.getModelMat().mul(maticeRotace));
+                    Mat4 currentMat = mesh.getModelMat();
+                    
+                    // Extrakce aktuální pozice z transformační matice
+                    Vec3D position = new Vec3D(
+                        currentMat.get(0, 3),
+                        currentMat.get(1, 3),
+                        currentMat.get(2, 3)
+                    );
+                    
+                    // Odstranění translace, aplikace rotace a vrácení translace
+                    Mat4 translToOrigin = new Mat4Transl(-position.getX(), -position.getY(), -position.getZ());
+                    Mat4 translBack = new Mat4Transl(position.getX(), position.getY(), position.getZ());
+                    
+                    mesh.setModelMat(translBack.mul(maticeRotace).mul(translToOrigin).mul(currentMat));
                 }
                 // Translace
                 if (e.getKeyCode() == KeyEvent.VK_T) {
@@ -343,7 +354,7 @@ public class Controller3D implements Controller {
         };
         String projectionType = isPerspective ? "Perspektivní" : "Ortogonální";
         statusLabel.setText(String.format(
-                "<html>Smazat <span style='color: gray;'>(Esc)</span> | Objekt: <b style='color: #0000ff;'>%s</b> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span> | Projekce: <b>%s</b> <span style='color: gray;'>(P)</span></html>",
+                "<html>Reset <span style='color: gray;'>(Esc)</span> | Objekt: <span style='color: #ffff00; background-color: #0000ff; font-weight: bold;'>%s</span> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span> | Projekce: <b>%s</b> <span style='color: gray;'>(P)</span></html>",
                 selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000", directionMode.name(), projectionType));
     }
 }
