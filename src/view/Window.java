@@ -16,7 +16,7 @@ public class Window extends JFrame {
         setTitle("PGRF1 2025: Task 3 by Josef Ráž");
 
         // Control label na spodu okna
-        statusLabel = new JLabel("Hello, World!");
+        statusLabel = new JLabel(getTitle());
         statusLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
         add(panel, BorderLayout.CENTER);

@@ -13,6 +13,8 @@ import model.objectdata.mesh.UtahTeapot;
 import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.renderer.Renderer3D;
+import thread.AnimationThread;
+import thread.RenderMethod;
 import transforms.*;
 import view.NumberInputDialog;
 import view.Panel;
@@ -65,8 +67,13 @@ public class Controller3D implements Controller {
     private int lastMouseX, lastMouseY;
     private boolean mouseDragging = false;
 
+    // Animace
+    private boolean animationEnabled = false;
+
     private static final double MOVE_SPEED = 0.1;
     private static final double MOUSE_SENSITIVITY = 0.003;
+
+    private AnimationThread animationThread;
 
     public Controller3D(Panel panel, JLabel statusLabel) {
         this.panel = panel;
@@ -75,12 +82,25 @@ public class Controller3D implements Controller {
         initObjects();
         initListeners(panel);
         renderScene();
+
+        this.animationThread = new AnimationThread(
+                meshes.get(selectedMeshIndex),
+                axisMode,
+                directionMode,
+                uhel,
+                new RenderMethod() {
+                    @Override
+                    public void execute() {
+                        renderScene();
+                    }
+                });
     }
 
     @Override
     public void initObjects() {
         int curveAccuracy = 10;
-        NumberInputDialog dialog = new NumberInputDialog(1, 50, curveAccuracy,"Vyberte přesnost křivek", panel.getParentFrame());
+        NumberInputDialog dialog = new NumberInputDialog(1, 50, curveAccuracy, "Vyberte přesnost křivek",
+                panel.getParentFrame());
         if (dialog.isConfirmed()) {
             curveAccuracy = dialog.getSelectedValue();
         }
@@ -155,6 +175,7 @@ public class Controller3D implements Controller {
                 if (e.getKeyCode() == KeyEvent.VK_X) {
                     selectedMeshIndex = (selectedMeshIndex + 1) % meshes.size();
                     updateStatusLabel();
+                    animationThread.setMesh(meshes.get(selectedMeshIndex));
                 }
                 // Cyklení os
                 if (e.getKeyCode() == KeyEvent.VK_C) {
@@ -164,6 +185,7 @@ public class Controller3D implements Controller {
                         case Z -> AxisMode.X;
                     };
                     updateStatusLabel();
+                    animationThread.setAxisMode(axisMode);
                 }
                 // Cyklení směru
                 if (e.getKeyCode() == KeyEvent.VK_V) {
@@ -172,6 +194,7 @@ public class Controller3D implements Controller {
                         case Minus -> DirectionMode.Plus;
                     };
                     updateStatusLabel();
+                    animationThread.setDirectionMode(directionMode);
                 }
                 // Přepínání projekce
                 if (e.getKeyCode() == KeyEvent.VK_P) {
@@ -241,6 +264,28 @@ public class Controller3D implements Controller {
                     maticeScale = new Mat4Scale(meritkoSmer, meritkoSmer, meritkoSmer);
 
                     mesh.setModelMat(translBack.mul(maticeScale).mul(translToOrigin).mul(currentMat));
+                }
+                // Přepínání animace
+                if (e.getKeyCode() == KeyEvent.VK_B) {
+                    animationEnabled = !animationEnabled;
+                    updateStatusLabel();
+                    if (animationEnabled) {
+                        // Vytvoření nového threadu při každém zapnutí
+                        animationThread = new AnimationThread(
+                                meshes.get(selectedMeshIndex),
+                                axisMode,
+                                directionMode,
+                                uhel,
+                                new RenderMethod() {
+                                    @Override
+                                    public void execute() {
+                                        renderScene();
+                                    }
+                                });
+                        animationThread.start();
+                    } else {
+                        animationThread.stopRunning();
+                    }
                 }
 
                 // WASD pohyb kamery
@@ -359,8 +404,8 @@ public class Controller3D implements Controller {
         };
         String projectionType = isPerspective ? "Perspektivní" : "Ortogonální";
         statusLabel.setText(String.format(
-                "<html>Reset <span style='color: gray;'>(Esc)</span> | Objekt: <span style='color: #ffff00; background-color: #0000ff; font-weight: bold;'>%s</span> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Měřítko <span style='color: gray;'>(G)</span> | Projekce: <b>%s</b> <span style='color: gray;'>(P)</span></html>",
+                "<html>Reset <span style='color: gray;'>(Esc)</span> | Objekt: <span style='color: #ffff00; background-color: #0000ff; font-weight: bold;'>%s</span> <span style='color: gray;'>(X)</span> | Osa: <b style='color: %s;'>%s</b> <span style='color: gray;'>(C)</span> | Směr: <b style='color: %s;'>%s</b> <span style='color: gray;'>(V)</span> | Rotace <span style='color: gray;'>(R)</span> | Transformace <span style='color: gray;'>(T)</span> | Měřítko <span style='color: gray;'>(G)</span> | Animace: <b><span style='color: %s'>%b</span></b> <span style='color: gray;'>(B)</span> | Projekce: <b>%s</b> <span style='color: gray;'>(P)</span></html>",
                 selectedObject, axisColor, axisMode.name(), directionMode == DirectionMode.Plus ? "#00ff00" : "#ff0000",
-                directionMode.name(), projectionType));
+                directionMode.name(), animationEnabled ? "#00ff00" : "#ff0000", animationEnabled, projectionType));
     }
 }
