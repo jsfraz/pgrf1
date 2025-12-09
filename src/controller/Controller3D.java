@@ -1,7 +1,10 @@
 package controller;
 
 import model.objectdata.mesh.Axis;
+import model.objectdata.mesh.BezierCurve;
+import model.objectdata.mesh.CoonsCurve;
 import model.objectdata.mesh.Cube;
+import model.objectdata.mesh.FergusonCurve;
 import model.objectdata.mesh.Mesh;
 import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
@@ -72,7 +75,7 @@ public class Controller3D implements Controller {
     @Override
     public void initObjects() {
         // Inicializace kamery
-        camera = new Camera(new Vec3D(3, 3, 3), Math.PI * 1.25, -1 * (Math.PI / 4), 3, true);
+        camera = new Camera(new Vec3D(6, 6, 6), Math.PI * 1.25, -1 * (Math.PI / 4), 3, true);
         // Projekční matice
         projPerspective = new Mat4PerspRH(Math.toRadians(90), (double) panel.getHeight() / panel.getWidth(), 0.1, 100);
         projOrthogonal = new Mat4OrthoRH(5, 5, 0.1, 100);
@@ -88,13 +91,18 @@ public class Controller3D implements Controller {
 
         // Vytvoření 3D objektů
         meshes.addAll(List.of(
-                /*
-                 * new Triangle(),
-                 * new Arrow(),
-                 */
                 new Cube(),
-                new Cube(),
-                new Cube()));
+                new FergusonCurve(),
+                new CoonsCurve(),
+                new BezierCurve()));
+
+        // Posunutí všech objektů, aby nekolidovaly
+        for (int i = 0; i < meshes.size(); i++) {
+            Mesh mesh = meshes.get(i);
+            double xOffset = i * 2.5; // Odstup 2.5 jednotky mezi objekty
+            mesh.setModelMat(new Mat4Transl(xOffset, 0, 0));
+        }
+
         updateStatusLabel();
     }
 
