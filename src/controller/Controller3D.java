@@ -2,10 +2,13 @@ package controller;
 
 import model.objectdata.mesh.Axis;
 import model.objectdata.mesh.BezierCurve;
+import model.objectdata.mesh.Cone;
 import model.objectdata.mesh.CoonsCurve;
 import model.objectdata.mesh.Cube;
 import model.objectdata.mesh.FergusonCurve;
 import model.objectdata.mesh.Mesh;
+import model.objectdata.mesh.Pyramid;
+import model.objectdata.mesh.Sphere;
 import model.rasterops.LineRasterizer;
 import model.rasterops.LineRasterizerTrivial;
 import model.rasterops.renderer.Renderer3D;
@@ -92,6 +95,9 @@ public class Controller3D implements Controller {
         // Vytvoření 3D objektů
         meshes.addAll(List.of(
                 new Cube(),
+                new Pyramid(),
+                new Cone(),
+                new Sphere(),
                 new FergusonCurve(),
                 new CoonsCurve(),
                 new BezierCurve()));
@@ -304,12 +310,6 @@ public class Controller3D implements Controller {
         }
 
         panel.repaint();
-    }
-
-    private void hardClear() {
-        panel.clear();
-
-        // TODO
     }
 
     // Aktualizace status labelu
